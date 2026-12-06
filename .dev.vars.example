@@ -1,0 +1,2 @@
+# Copy to `.dev.vars` (gitignored) for local development.
+BETTER_AUTH_SECRET=replace-with-a-random-32-byte-hex-secret

@@ -1,0 +1,133 @@
+/* Accessible unified dot-plot and interactive dimension index styles. */
+
+.se-row {
+  cursor: pointer;
+  outline: none;
+}
+
+.se-row-bg {
+  fill: transparent;
+  transition: fill 140ms ease;
+}
+
+.se-row:hover .se-row-bg,
+.se-row.is-active .se-row-bg {
+  fill: #f5ebe0;
+}
+
+.se-row:focus-visible .se-row-bg {
+  fill: #f5ebe0;
+  stroke: #241911;
+  stroke-width: 1.5;
+}
+
+.se-row-label {
+  transition: fill 140ms ease, font-weight 140ms ease;
+}
+
+.se-row.is-active .se-row-label {
+  fill: #241911;
+  font-weight: 700;
+}
+
+.se-score-text {
+  font-variant-numeric: tabular-nums;
+  transition: fill 140ms ease;
+}
+
+.se-row.is-active .se-score-text {
+  fill: #241911;
+  font-weight: 700;
+}
+
+.se-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
+}
+
+.se-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  transform: scale(0.55);
+  transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+.se-whisker {
+  transition: opacity 140ms ease, stroke-width 140ms ease;
+}
+
+.score-explorer.has-active .se-row:not(.is-active) .se-dot {
+  opacity: 0.62;
+}
+
+.se-row.is-active .se-dot {
+  transform: scale(1.75);
+  opacity: 1;
+}
+
+.se-row.is-active .se-halo {
+  opacity: 0.22;
+  transform: scale(1.35);
+}
+
+.se-row.is-active .se-whisker {
+  opacity: 0.6;
+  stroke-width: 3;
+}
+
+.se-index-btn {
+  color: #4a3525;
+  border: 1px solid transparent;
+}
+
+.se-index-btn:hover {
+  background: #fffdfa;
+  border-color: #decab2;
+  color: #241911;
+}
+
+.se-index-btn.is-active {
+  background: #fffdfa;
+  border-color: #3b2416;
+  color: #241911;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(36 25 17 / 0.08);
+}
+
+.se-index-btn.is-active .se-index-dot {
+  transform: scale(1.35);
+}
+
+.se-index-dot {
+  transition: transform 150ms ease;
+}
+
+.se-index-btn:focus-visible {
+  outline: 2px solid #241911;
+  outline-offset: 2px;
+}
+
+.se-comp-row {
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 160ms ease;
+}
+
+.se-comp-row:hover {
+  border-color: #3b2416;
+  background-color: #fffdfa;
+  box-shadow: 0 2px 6px rgb(36 25 17 / 0.09);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-dot,
+  .se-halo,
+  .se-whisker,
+  .se-row-bg,
+  .se-row-label,
+  .se-score-text,
+  .se-index-dot,
+  .se-comp-row {
+    transition: none;
+  }
+}

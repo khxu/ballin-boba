@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#FCF6EC"/>
+  <!-- Wide boba straw -->
+  <path d="M36 7L43 9L38 24H31L36 7Z" fill="#3B2416"/>
+  <!-- Cup lid -->
+  <rect x="14" y="19" width="36" height="6" rx="3" fill="#B45309"/>
+  <!-- Cup body -->
+  <path d="M18 25H46L42.5 53C42.2 55.3 40.3 57 38 57H26C23.7 57 21.8 55.3 21.5 53L18 25Z" fill="#E6C39A" stroke="#3B2416" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Milk tea swirl / foam highlight -->
+  <path d="M19.5 31C24 29 29 33 34 31C38.5 29.2 42 30.5 44.5 31.5L45.3 25H18.7L19.5 31Z" fill="#FFFDF8"/>
+  <!-- Tapioca pearls -->
+  <circle cx="26" cy="49" r="3.1" fill="#241911"/>
+  <circle cx="32.5" cy="51" r="3.1" fill="#241911"/>
+  <circle cx="38.5" cy="48.5" r="3.1" fill="#241911"/>
+  <circle cx="29" cy="43.5" r="2.8" fill="#3B2416"/>
+  <circle cx="35.5" cy="44" r="2.8" fill="#3B2416"/>
+</svg>

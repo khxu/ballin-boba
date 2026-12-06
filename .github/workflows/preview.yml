@@ -1,0 +1,174 @@
+name: Worker Preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
+    inputs:
+      preview_name:
+        description: "Optional Preview name (defaults to the branch name)"
+        required: false
+        type: string
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number || github.ref_name }}
+  cancel-in-progress: ${{ github.event.action != 'closed' }}
+
+env:
+  CF_SEND_TELEMETRY: "false"
+
+jobs:
+  check:
+    name: Typecheck & build dry-run
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx cf deploy --dry-run
+
+  preview:
+    name: Deploy Worker Preview
+    needs: check
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       github.event.action != 'closed' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.preview_url }}
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Verify Cloudflare credentials
+        run: |
+          if [ -z "${CLOUDFLARE_API_TOKEN}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID}" ]; then
+            echo "::error::Missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID secrets in the 'preview' GitHub Environment."
+            exit 1
+          fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Apply preview D1 migrations and sync catalog
+        run: |
+          npm run db:migrate:preview
+          npm run db:sync-catalog:preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - id: deploy
+        name: Deploy Worker Preview
+        run: |
+          set -o pipefail
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            preview_name="pr-${PR_NUMBER}"
+          elif [ -n "${INPUT_PREVIEW_NAME}" ]; then
+            preview_name="${INPUT_PREVIEW_NAME}"
+          else
+            preview_name="${GITHUB_REF_NAME}"
+          fi
+
+          output="$(npx cf previews deploy --preview-name "$preview_name")"
+          printf '%s\n' "$output"
+
+          preview_url="$(printf '%s' "$output" | jq -er '.preview_urls[0]')"
+          deployment_url="$(printf '%s' "$output" | jq -er '.deployment_urls[0]')"
+
+          echo "preview_name=$preview_name" >> "$GITHUB_OUTPUT"
+          echo "preview_url=$preview_url" >> "$GITHUB_OUTPUT"
+          echo "deployment_url=$deployment_url" >> "$GITHUB_OUTPUT"
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          INPUT_PREVIEW_NAME: ${{ inputs.preview_name }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Probe Preview URL
+        run: |
+          curl --fail --show-error --silent --retry 5 --retry-delay 2 --retry-all-errors "$PREVIEW_URL" > /dev/null
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.preview_url }}
+
+      - name: Write job summary
+        run: |
+          {
+            echo "### Worker Preview Deployed"
+            echo ""
+            echo "- **Preview name:** \`${PREVIEW_NAME}\`"
+            echo "- **Preview URL (always latest):** ${PREVIEW_URL}"
+            echo "- **Deployment URL (this commit):** ${DEPLOYMENT_URL}"
+          } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          PREVIEW_NAME: ${{ steps.deploy.outputs.preview_name }}
+          PREVIEW_URL: ${{ steps.deploy.outputs.preview_url }}
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment_url }}
+
+      - name: Comment Preview URL on pull request
+        if: github.event_name == 'pull_request'
+        run: |
+          body="$(cat <<EOF
+          ### Cloudflare Worker Preview
+
+          - **Preview URL (always latest):** ${PREVIEW_URL}
+          - **Deployment URL (commit \`${HEAD_SHA}\`):** ${DEPLOYMENT_URL}
+          - **Preview bindings:** \`ballin-boba-db-preview\` (D1) & \`ballin-boba-photos-preview\` (R2)
+
+          _This preview will be deleted automatically when the pull request is closed._
+          EOF
+          )"
+          gh pr comment "${PR_NUMBER}" --edit-last --create-if-none --body "$body"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PREVIEW_URL: ${{ steps.deploy.outputs.preview_url }}
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment_url }}
+
+  cleanup:
+    name: Delete Worker Preview
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Delete Worker Preview
+        run: |
+          if ! output="$(npx cf previews delete "pr-${{ github.event.pull_request.number }}" --worker ballin-boba --force 2>&1)"; then
+            printf '%s\n' "$output"
+            if printf '%s' "$output" | grep -qiE "not found|10025|404"; then
+              echo "Preview already absent; nothing to clean up."
+              exit 0
+            fi
+            exit 1
+          fi
+          printf '%s\n' "$output"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

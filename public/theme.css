@@ -1,0 +1,132 @@
+/* Accessible warm milk-tea & roasted oolong theme for Ballin Boba.
+ *
+ * Uses `body.boba-theme` selectors (0,2,1 specificity) so accessible ink,
+ * surface, and border tokens consistently win over Twind's runtime (0,1,0)
+ * utility rules across every page.
+ */
+
+:root {
+  --bg-milktea: #f5ede2;
+  --bg-header: #fcf8f2;
+  --bg-card: #fffdfa;
+  --bg-subtle: #f7f0e6;
+  --ink-primary: #241911;
+  --ink-secondary: #4a3525;
+  --ink-muted: #664c38;
+  --border-almond: #decab2;
+  --border-input: #bfa282;
+  --accent-boba: #3b2416;
+  --accent-boba-hover: #24150c;
+}
+
+body.boba-theme {
+  background-color: var(--bg-milktea);
+  color: var(--ink-primary);
+}
+
+body.boba-theme .boba-header {
+  background-color: var(--bg-header);
+  border-color: var(--border-almond);
+}
+
+/* Surfaces */
+body.boba-theme .bg-white {
+  background-color: var(--bg-card);
+}
+
+body.boba-theme .bg-neutral-50 {
+  background-color: var(--bg-subtle);
+}
+
+body.boba-theme .bg-neutral-100 {
+  background-color: #efe3d4;
+}
+
+/* Primary interactive buttons & dark badges */
+body.boba-theme .bg-neutral-900 {
+  background-color: var(--accent-boba);
+}
+
+body.boba-theme .bg-neutral-900:hover {
+  background-color: var(--accent-boba-hover);
+}
+
+/* Borders */
+body.boba-theme .border-neutral-100 {
+  border-color: #ebe0d2;
+}
+
+body.boba-theme .border-neutral-200 {
+  border-color: var(--border-almond);
+}
+
+body.boba-theme .border-neutral-300 {
+  border-color: var(--border-input);
+}
+
+body.boba-theme .border-neutral-900 {
+  border-color: var(--accent-boba);
+}
+
+body.boba-theme .divide-neutral-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #ebe0d2;
+}
+
+/* Accessible ink tokens (WCAG AA >= 4.5:1 on both milk-tea canvas and cream cards) */
+body.boba-theme .text-neutral-950,
+body.boba-theme .text-neutral-900,
+body.boba-theme .text-neutral-800 {
+  color: var(--ink-primary);
+}
+
+body.boba-theme .text-neutral-700,
+body.boba-theme .text-neutral-600 {
+  color: var(--ink-secondary);
+}
+
+body.boba-theme .text-neutral-500,
+body.boba-theme .text-neutral-400 {
+  color: var(--ink-muted);
+}
+
+body.boba-theme input,
+body.boba-theme select,
+body.boba-theme textarea {
+  color: var(--ink-primary);
+}
+
+body.boba-theme input[type="date"] {
+  box-sizing: border-box;
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 2.25rem;
+  line-height: 1.25rem;
+  text-align: left;
+  background-color: var(--bg-card);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+body.boba-theme input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+body.boba-theme input::placeholder,
+body.boba-theme textarea::placeholder {
+  color: #7c604a;
+}
+
+body.boba-theme a:focus-visible,
+body.boba-theme button:focus-visible,
+body.boba-theme summary:focus-visible,
+body.boba-theme input:focus-visible,
+body.boba-theme select:focus-visible,
+body.boba-theme textarea:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
+}
+
+.city-switcher summary::-webkit-details-marker {
+  display: none;
+}

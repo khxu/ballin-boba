@@ -1,0 +1,70 @@
+/* Pure-CSS selected-state styling for 1-10 rating buttons, sweetness pills, and topping chips. */
+
+.rating-option {
+  border-color: #bfa282;
+  background: #fffdfa;
+  color: #4a3525;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.rating-option:hover {
+  border-color: #3b2416;
+}
+
+.rating-input:checked + .rating-option {
+  background: var(--rating-color);
+  border-color: var(--rating-color);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(36 25 17 / 0.22);
+}
+
+.rating-option-na {
+  border-color: #cbb8a2;
+  background: #f7f0e6;
+  color: #5c4330;
+}
+
+.rating-option-na:hover {
+  border-color: #3b2416;
+  color: #241911;
+}
+
+.rating-input:checked + .rating-option-na {
+  background: #5c4330;
+  border-color: #5c4330;
+  color: #fff;
+}
+
+.rating-input:focus-visible + .rating-option {
+  outline: 2px solid #241911;
+  outline-offset: 2px;
+}
+
+/* Sweetness % and topping pill selectors */
+.pill-option {
+  border-color: #c9b092;
+  background: #fffdfa;
+  color: #4a3525;
+  user-select: none;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.pill-option:hover {
+  border-color: #3b2416;
+  background: #f7f0e6;
+}
+
+.pill-input:checked + .pill-option {
+  background: #3b2416;
+  border-color: #3b2416;
+  color: #fff;
+  font-weight: 600;
+}
+
+.pill-input:focus-visible + .pill-option {
+  outline: 2px solid #241911;
+  outline-offset: 2px;
+}

@@ -1,0 +1,39 @@
+{
+  "name": "ballin-boba",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy",
+    "preview": "cf previews deploy",
+    "preview:delete": "cf previews delete --worker ballin-boba",
+    "typecheck": "tsc --noEmit",
+    "db:migrate:local": "tsx scripts/migrate.ts --local",
+    "db:migrate:preview": "tsx scripts/migrate.ts --preview",
+    "db:migrate:remote": "tsx scripts/migrate.ts --remote",
+    "db:sync-catalog": "tsx scripts/sync-catalog.ts --local",
+    "db:sync-catalog:preview": "tsx scripts/sync-catalog.ts --preview",
+    "db:sync-catalog:remote": "tsx scripts/sync-catalog.ts --remote",
+    "db:seed-demo": "tsx scripts/seed-demo-data.ts --local",
+    "db:seed-demo:preview": "tsx scripts/seed-demo-data.ts --preview",
+    "db:seed-demo:remote": "tsx scripts/seed-demo-data.ts --remote",
+    "db:clear-demo": "tsx scripts/clear-demo-data.ts --local",
+    "db:clear-demo:preview": "tsx scripts/clear-demo-data.ts --preview",
+    "db:clear-demo:remote": "tsx scripts/clear-demo-data.ts --remote"
+  },
+  "dependencies": {
+    "@observablehq/plot": "^0.6.17",
+    "better-auth": "^1.5.5",
+    "hono": "^4.7.0",
+    "linkedom": "^0.18.9"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "beta",
+    "@cloudflare/workers-types": "^4.20260401.0",
+    "cf": "^1.0.0-rc.2",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vite": "^7.0.0"
+  }
+}
