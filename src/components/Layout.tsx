@@ -68,6 +68,7 @@ export function Layout(
             <a href="/cities" class="underline hover:text-neutral-900">Cities</a>{" "}
             · <a href="/all" class="underline hover:text-neutral-900">All cities</a>{" "}
             · <a href="/about" class="underline hover:text-neutral-900">How ratings work</a>{" "}
+            · <a href="/contact" class="underline hover:text-neutral-900">Contact</a>{" "}
             · <a href="/terms" class="underline hover:text-neutral-900">Terms of Use</a>{" "}
             · <a href="/privacy" class="underline hover:text-neutral-900">Privacy Policy</a>{" "}
             · <a href="/dmca" class="underline hover:text-neutral-900">DMCA</a>
