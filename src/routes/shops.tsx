@@ -12,6 +12,7 @@ import {
   validateNewShopAndReview,
 } from "../db/add-shop.ts";
 import { formatCityLabel, formatLocationLabel } from "../db/cities.ts";
+import { recordModerationLog } from "../db/moderation.ts";
 import {
   type CompareScope,
   findReviewByVisit,
@@ -26,6 +27,7 @@ import { formatDate } from "../lib/dates.ts";
 import { drinkSizeLabel, formatBuildLabel } from "../lib/drink-config.ts";
 import { getDrinkTypeMeta } from "../lib/drink-types.ts";
 import { formatAverage, formatPrice, pluralize, scoreChipClass } from "../lib/format.ts";
+import { moderateContent } from "../lib/moderation.ts";
 import {
   deleteR2Objects,
   extractPhotoFiles,
@@ -175,6 +177,66 @@ shopRoutes.post("/shops/new", async (c) => {
     );
   }
 
+  const reviewInput = validation.input.review;
+  const buildLabel = reviewInput.sweetnessPct !== null && reviewInput.milkType !== ""
+    ? formatBuildLabel(reviewInput.sweetnessPct, reviewInput.milkType, reviewInput.toppings)
+    : reviewInput.configKey;
+
+  const moderation = await moderateContent(c.env, {
+    contentType: "shop_submission",
+    action: "create",
+    userId: viewer.id,
+    context: {
+      drinkType: validation.input.drinkType || null,
+      build: buildLabel,
+      overallRating: reviewInput.ratings.overall ?? null,
+    },
+    fields: {
+      shopName: validation.input.shopName,
+      city: validation.input.city,
+      neighborhood: validation.input.neighborhood,
+      address: validation.input.address,
+      drinkName: validation.input.drinkName,
+      drinkDescription: validation.input.drinkDescription,
+      customToppings: reviewInput.customToppings,
+      review: reviewInput.review,
+    },
+    photos: photoCheck.photos,
+  });
+
+  if (moderation.decision === "block") {
+    await recordModerationLog(c.env.DB, moderation);
+    validation.errors.moderation = moderation.userMessage ??
+      "We couldn't submit this shop right now. Please revise your submission and try again.";
+    const existingShops = await listShops(c.env.DB);
+    return c.html(
+      <Layout
+        title="Add a shop & score a drink"
+        viewer={viewer}
+        currentPath="/shops/new"
+        activeCity={activeCity}
+        cities={cities}
+      >
+        <div class="mx-auto max-w-2xl">
+          <nav class="mb-4 text-sm text-neutral-500">
+            <a href="/" class="hover:underline">Shops</a> / Add &amp; score
+          </nav>
+          <h1 class="text-2xl font-bold tracking-tight">Add a boba shop &amp; score a drink</h1>
+          <div class="mt-6">
+            <AddShopForm
+              values={validation.input}
+              errors={validation.errors}
+              existingShops={existingShops}
+              existingCities={cities}
+              missingName={!viewer.name?.trim()}
+            />
+          </div>
+        </div>
+      </Layout>,
+      422,
+    );
+  }
+
   const resolved = await createOrFindShopAndDrink(c.env.DB, validation.input);
   const basePath = `/${resolved.shopSlug}/${resolved.drinkSlug}`;
 
@@ -221,8 +283,9 @@ shopRoutes.post("/shops/new", async (c) => {
   }
 
   const uploaded = await uploadReviewPhotos(c.env.PHOTOS, photoCheck.photos, 0);
+  let reviewId: number | null = null;
   try {
-    await insertReview(
+    reviewId = await insertReview(
       c.env.DB,
       resolved.drinkId,
       resolved.shopId,
@@ -234,6 +297,11 @@ shopRoutes.post("/shops/new", async (c) => {
     await deleteR2Objects(c.env.PHOTOS, uploaded.map((p) => p.r2Key));
     throw err;
   }
+
+  await recordModerationLog(c.env.DB, moderation, {
+    contentId: reviewId,
+    parentId: resolved.drinkId,
+  });
 
   setCityCookie(c, resolved.citySlug);
   return c.redirect(

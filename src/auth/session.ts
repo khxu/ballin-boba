@@ -1,5 +1,6 @@
 import type { Context } from "hono";
 import type { AppEnv } from "../types.ts";
+import { isAdminEmail } from "./admin.ts";
 import { createAuth } from "./auth.ts";
 
 export interface Viewer {
@@ -7,6 +8,7 @@ export interface Viewer {
   email: string;
   name: string | null;
   image: string | null;
+  isAdmin: boolean;
 }
 
 /**
@@ -46,6 +48,7 @@ export function sessionMiddleware() {
             email: session.user.email,
             name: session.user.name?.trim() || null,
             image: session.user.image ?? null,
+            isAdmin: isAdminEmail(session.user.email, c.env),
           });
         }
       } catch (err) {

@@ -27,12 +27,15 @@ export default defineConfig(({ isPreview }) => ({
       PHOTOS: bindings.r2({
         name: isPreview ? "ballin-boba-photos-preview" : "ballin-boba-photos",
       }),
+      AI: bindings.ai(),
       EMAIL: bindings.sendEmail({
         allowedSenderAddresses: ["noreply@ballinboba.com"],
       }),
       BETTER_AUTH_SECRET: bindings.secret(),
       EMAIL_FROM: bindings.text("noreply@ballinboba.com"),
       CONTACT_EMAIL: bindings.text("kevin.hanjie.xu@gmail.com"),
+      ADMIN_EMAILS: bindings.text("kevin.hanjie.xu@gmail.com,ivana.he.lili@gmail.com"),
+      MODERATION_MODE: bindings.text("enforce"),
       APP_ENV: bindings.text(isPreview ? "preview" : "production"),
       ...(isPreview ? {} : { APP_URL: bindings.text("https://ballinboba.com") }),
     },

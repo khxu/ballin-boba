@@ -35,7 +35,8 @@ export function AddShopForm(
     cancelHref?: string;
   },
 ) {
-  const errorCount = Object.keys(errors).length;
+  const moderationError = errors.moderation;
+  const fieldErrorCount = Object.keys(errors).filter((k) => k !== "moderation").length;
   const serializedShops = JSON.stringify(
     existingShops.map((s) => ({
       name: s.name,
@@ -53,10 +54,22 @@ export function AddShopForm(
       data-add-shop-form="true"
       class="space-y-6"
     >
-      {errorCount > 0 && (
+      {moderationError && (
+        <div
+          role="alert"
+          class="rounded-lg border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-950"
+        >
+          <p class="font-semibold">Submission paused by automated moderation</p>
+          <p class="mt-1">{moderationError}</p>
+        </div>
+      )}
+
+      {fieldErrorCount > 0 && (
         <div role="alert" class="rounded border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900">
           <p class="font-medium">
-            {errorCount === 1 ? "One thing needs fixing." : `${errorCount} things need fixing.`}
+            {fieldErrorCount === 1
+              ? "One thing needs fixing."
+              : `${fieldErrorCount} things need fixing.`}
           </p>
           <p class="mt-0.5">Your answers are still below — nothing was lost.</p>
         </div>
