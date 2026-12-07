@@ -59,6 +59,7 @@ export const RESERVED_SLUGS = new Set([
   "api",
   "assets",
   "cities",
+  "dmca",
   "favicon.svg",
   "photos",
   "photos.css",

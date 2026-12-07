@@ -20,6 +20,8 @@ export interface Env {
   EMAIL?: EmailServiceBinding;
   BETTER_AUTH_SECRET: string;
   EMAIL_FROM?: string;
+  CONTACT_EMAIL?: string;
+  DMCA_EMAIL?: string;
   APP_URL?: string;
   APP_ENV?: string;
 }

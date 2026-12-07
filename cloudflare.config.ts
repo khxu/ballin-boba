@@ -32,6 +32,7 @@ export default defineConfig(({ isPreview }) => ({
       }),
       BETTER_AUTH_SECRET: bindings.secret(),
       EMAIL_FROM: bindings.text("noreply@ballinboba.com"),
+      CONTACT_EMAIL: bindings.text("kevin.hanjie.xu@gmail.com"),
       APP_ENV: bindings.text(isPreview ? "preview" : "production"),
       ...(isPreview ? {} : { APP_URL: bindings.text("https://ballinboba.com") }),
     },
