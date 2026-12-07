@@ -67,7 +67,9 @@ export function Layout(
             Ballin Boba — 9-dimension boba ratings by exact order build.{" "}
             <a href="/cities" class="underline hover:text-neutral-900">Cities</a>{" "}
             · <a href="/all" class="underline hover:text-neutral-900">All cities</a>{" "}
-            · <a href="/about" class="underline hover:text-neutral-900">How ratings work</a>
+            · <a href="/about" class="underline hover:text-neutral-900">How ratings work</a>{" "}
+            · <a href="/terms" class="underline hover:text-neutral-900">Terms of Use</a>{" "}
+            · <a href="/privacy" class="underline hover:text-neutral-900">Privacy Policy</a>
           </p>
         </footer>
       </body>
