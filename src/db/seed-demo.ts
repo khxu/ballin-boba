@@ -4,8 +4,8 @@ import type { SqlStatement } from "./catalog.ts";
 import { RECOMPUTE_ALL_SNAPSHOTS_SQL } from "./snapshots.ts";
 
 /**
- * Removable demo drinkers and multi-build boba reviews so local charts and
- * build segregation have rich data immediately.
+ * Removable demo drinkers and multi-order boba reviews so local charts and
+ * drink order segregation have rich data immediately.
  *
  * Every demo account uses the `demo-` ID prefix so `npm run db:clear-demo`
  * removes them cleanly without touching real user reviews.
@@ -36,7 +36,7 @@ interface DemoReview {
 }
 
 const DEMO_REVIEWS: DemoReview[] = [
-  // Boba Guys — Jasmine Milk Tea: 3 distinct segregated builds!
+  // Boba Guys — Jasmine Milk Tea: 3 distinct segregated drink orders!
   {
     userId: "demo-maya",
     shopSlug: "boba-guys",

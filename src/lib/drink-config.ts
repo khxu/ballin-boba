@@ -1,5 +1,5 @@
 /**
- * Drink build configuration: the three segregating axes (Sweetness %, Milk Type,
+ * Drink order configuration: the three segregating axes (Sweetness %, Milk Type,
  * and Toppings) plus optional non-segregating visit metadata (Ice Level, Size).
  *
  * Reviews, duplicate-visit guards, and aggregate snapshots are strictly
@@ -134,7 +134,7 @@ export function slugifyTopping(raw: string): string {
 /**
  * Normalizes checked topping slugs + optional comma-separated custom toppings
  * into a deduplicated, alphabetically sorted array so topping order never
- * fragments builds.
+ * fragments drink orders.
  */
 export function normalizeToppings(
   selectedSlugs: string[],
@@ -180,7 +180,7 @@ export function parseToppingsJson(raw: string | null | undefined): string[] {
   }
 }
 
-export interface DrinkBuildConfig {
+export interface DrinkOrderConfig {
   sweetnessPct: SweetnessPct;
   milkType: MilkTypeKey;
   toppings: string[];
@@ -199,7 +199,7 @@ export function buildConfigKey(
   return `s=${sweetnessPct}|m=${milkType}|t=${tPart}`;
 }
 
-export function parseConfigKey(raw: string | null | undefined): DrinkBuildConfig | null {
+export function parseConfigKey(raw: string | null | undefined): DrinkOrderConfig | null {
   if (!raw) return null;
   const match = raw.trim().match(/^s=(\d+)\|m=([a-z-]+)\|t=([a-z0-9,-]+)$/);
   if (!match) return null;
@@ -218,7 +218,7 @@ export function parseConfigKey(raw: string | null | undefined): DrinkBuildConfig
   };
 }
 
-export function formatBuildLabel(
+export function formatOrderLabel(
   sweetnessPct: number,
   milkType: string,
   toppings: readonly string[],

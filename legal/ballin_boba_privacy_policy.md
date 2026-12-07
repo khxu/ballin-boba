@@ -20,7 +20,7 @@ We collect information you provide directly to us, information generated through
 
 1.2 **User Content and Community Activity.** When you interact with the Site, we collect the content and activity you submit, including:
 
-- Boba reviews and ratings: the shop and drink reviewed, visit date, exact order build (sweetness level, milk type, and toppings), 9-dimension numerical ratings (tea & base, body & balance, boba & toppings, and value & overall), optional written review text, and optional drink price observations;
+- Boba reviews and ratings: the shop and drink reviewed, visit date, exact drink order (sweetness level, milk type, and toppings), 9-dimension numerical ratings (tea & base, body & balance, boba & toppings, and value & overall), optional written review text, and optional drink price observations;
 - Community feed posts: post titles, place names, neighborhoods, drink or food categories, optional ratings and prices, captions, and visit dates;
 - Uploaded photos: up to four JPEG, PNG, or WebP images (up to 5 MB each) attached to a review or feed post. By default, our upload form enables an option to strip embedded image metadata (including GPS geolocation, camera EXIF, XMP, and IPTC metadata, while preserving display orientation and color profiles) before moderation and storage. If you uncheck that option, photos are stored as uploaded with their embedded metadata intact;
 - Social and interactive activity: mutual friend requests and friendships, likes on reviews and feed posts, head-to-head comparison votes, newly added cities, shops, or drinks, and Gashapon capsule spin history for signed-in accounts.
@@ -51,7 +51,7 @@ We do not use third-party advertising cookies, behavioral tracking pixels, or th
 
 We use the information we collect to:
 
-- Provide, operate, maintain, and improve the Site and its features, including publishing reviews, build-specific aggregate 9-dimension histograms, price histories, head-to-head Elo rankings, community feeds, friend connections, and Gashapon collections;
+- Provide, operate, maintain, and improve the Site and its features, including publishing reviews, order-specific aggregate 9-dimension histograms, price histories, head-to-head Elo rankings, community feeds, friend connections, and Gashapon collections;
 - Authenticate your account via single-use passwordless magic-link emails and maintain your signed-in session;
 - Deliver transactional emails and respond to inquiries, support requests, and DMCA notices submitted through /contact and /dmca;
 - Detect, prevent, and address spam, abuse, harassment, fraud, cross-site request forgery (CSRF), unauthorized access, and other security, safety, or technical issues (including automated content moderation checks at submission time);
@@ -59,7 +59,7 @@ We use the information we collect to:
 
 4. Public Information and How We Share Information
 
-4.1 **Publicly Visible Information.** Ballin Boba is a community review platform. Information you post to your profile or the community—including your display name (or "Anonymous"), @handle, bio, equipped Gashapon badge, review and photo counts, boba reviews, order builds, 9-dimension scores, price observations, community feed posts, uploaded photos, and Gashapon collection—is publicly visible on the Site (including on shop pages, drink pages, feeds, and your profile page) and may be indexed by search engines. Your email address is not displayed publicly on your profile or reviews.
+4.1 **Publicly Visible Information.** Ballin Boba is a community review platform. Information you post to your profile or the community—including your display name (or "Anonymous"), @handle, bio, equipped Gashapon badge, review and photo counts, boba reviews, drink orders, 9-dimension scores, price observations, community feed posts, uploaded photos, and Gashapon collection—is publicly visible on the Site (including on shop pages, drink pages, feeds, and your profile page) and may be indexed by search engines. Your email address is not displayed publicly on your profile or reviews.
 
 4.2 **Service Providers and Infrastructure.** We rely on a limited set of third-party infrastructure providers to operate the Site:
 

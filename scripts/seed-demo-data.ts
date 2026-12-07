@@ -1,6 +1,6 @@
 /**
- * Loads the demo drinkers and multi-build reviews from `src/db/seed-demo.ts`,
- * then rebuilds the per-build histograms.
+ * Loads the demo drinkers and multi-order reviews from `src/db/seed-demo.ts`,
+ * then rebuilds the per-order histograms.
  *
  * Run `npm run db:clear-demo` (or `:remote`) before going live.
  */

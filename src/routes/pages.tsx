@@ -90,7 +90,7 @@ function CityDirectoryPage(
           {city ? `${cityLabel} Boba Guide` : "Global Boba Guide"}
         </p>
         <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-          {city ? `Rate boba in ${city.name}, down to the build.` : "Rate boba, down to the build."}
+          {city ? `Rate boba in ${city.name}, down to the exact order.` : "Rate boba, down to the exact order."}
         </h1>
         <p class="mt-2 max-w-2xl text-neutral-700">
           Every cup is scored across <strong>9 dimensions</strong> — and segregated by{" "}
@@ -346,14 +346,14 @@ pageRoutes.get("/about", (c) => {
               boba/topping dimensions when you order a drink without pearls or toppings).
             </li>
             <li>
-              <strong>Strict build segregation</strong>: every review records your exact{" "}
+              <strong>Ratings separated by drink order</strong>: every review records your exact{" "}
               <strong>sweetness %</strong>, <strong>milk type</strong> (when applicable), and{" "}
-              <strong>toppings</strong>. Different builds get their own score profiles and review
+              <strong>toppings</strong>. Different drink orders get their own score profiles and review
               lists so ratings always compare the exact same drink.
             </li>
             <li>
-              <strong>One vote per drinker per build</strong>: drink it ten times, log ten visits —
-              aggregate charts always count each drinker’s latest visit for that build.
+              <strong>One vote per drinker per order</strong>: drink it ten times, log ten visits —
+              aggregate charts always count each drinker’s latest visit for that order.
             </li>
           </ul>
         </section>

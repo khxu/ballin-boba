@@ -14,7 +14,7 @@ import { ReviewFields } from "./ReviewForm.tsx";
 
 /**
  * Combined one-step form for adding a new boba shop (or selecting an existing one),
- * adding a drink, and submitting its first build review + photos.
+ * adding a drink, and submitting its first drink order review + photos.
  */
 export function AddShopForm(
   {
@@ -80,11 +80,11 @@ export function AddShopForm(
       {conflict && (
         <div class="rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
           <p class="font-medium">
-            You already reviewed this exact build on {conflict.visitedAt}.
+            You already reviewed this exact order on {conflict.visitedAt}.
           </p>
           <p class="mt-1">
             <a href={conflict.editHref} class="underline">Edit your existing review</a>, or adjust
-            the build or visit date.
+            the drink order or visit date.
           </p>
         </div>
       )}

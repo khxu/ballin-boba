@@ -132,7 +132,7 @@
             createEl(
               "span",
               "shrink-0 rounded bg-neutral-900 px-1.5 py-0.5 text-[10px] font-medium text-white",
-              "this build",
+              "this order",
             ),
           );
         }

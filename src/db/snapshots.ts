@@ -1,9 +1,9 @@
 import { type Metric, METRICS, SCORE_MAX, SCORE_MIN } from "../lib/metrics.ts";
 
 /**
- * Rebuilds pre-computed histograms for one specific `(drinkId, configKey)` build.
+ * Rebuilds pre-computed histograms for one specific `(drinkId, configKey)` drink order.
  *
- * Each chart counts every drinker's **latest visit for that exact build only**
+ * Each chart counts every drinker's **latest visit for that exact order only**
  * (`PARTITION BY r.userId ORDER BY r.visitedAt DESC, r.createdAt DESC, r.id DESC`),
  * so visiting twenty times never grants twenty votes.
  *
@@ -122,14 +122,14 @@ FROM (
 
 const RECOMPUTE_SNAPSHOT_UPDATE_SQLS = REMAINING_METRIC_CHUNKS.map(buildSingleUpdateSql);
 
-const PRUNE_EMPTY_BUILD_SNAPSHOT_SQL = `
+const PRUNE_EMPTY_ORDER_SNAPSHOT_SQL = `
 DELETE FROM DrinkReviewsAggregateSnapshots
 WHERE drinkId = ? AND configKey = ?
   AND NOT EXISTS (
     SELECT 1 FROM DrinkReviews WHERE drinkId = ? AND configKey = ?
   )`;
 
-/** Multi-part recompute SQL for every reviewed `(drinkId, configKey)` build. */
+/** Multi-part recompute SQL for every reviewed `(drinkId, configKey)` drink order. */
 export const RECOMPUTE_ALL_SNAPSHOTS_SQL: string[] = [
   `DELETE FROM DrinkReviewsAggregateSnapshots
    WHERE NOT EXISTS (
@@ -174,7 +174,7 @@ export function snapshotStatements(
       db.prepare(sql).bind(drinkId, configKey, drinkId, configKey)
     ),
     db
-      .prepare(PRUNE_EMPTY_BUILD_SNAPSHOT_SQL)
+      .prepare(PRUNE_EMPTY_ORDER_SNAPSHOT_SQL)
       .bind(drinkId, configKey, drinkId, configKey),
   ];
 }
@@ -228,7 +228,7 @@ export function hydrateSnapshot(row: Record<string, unknown> | null | undefined)
   return hydrated;
 }
 
-/** Most recent snapshot for one `(drinkId, configKey)` build. */
+/** Most recent snapshot for one `(drinkId, configKey)` drink order. */
 export async function latestSnapshot(
   db: D1Database,
   drinkId: number,

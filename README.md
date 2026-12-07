@@ -2,7 +2,7 @@
 
 **Ballin Boba** ([ballinboba.com](https://ballinboba.com)) is a server-rendered web app for discovering, rating, and reviewing boba drinks across shops and cities — starting in San Francisco.
 
-Every cup is scored across **9 focused dimensions** and strictly **segregated by exact order build** (**sweetness %**, **milk type**, and **toppings**), so ratings and charts always compare apples to apples.
+Every cup is scored across **9 focused dimensions** and strictly **segregated by exact drink order** (**sweetness %**, **milk type**, and **toppings**), so ratings and charts always compare apples to apples.
 
 ## Core Loop
 
@@ -11,10 +11,10 @@ Every cup is scored across **9 focused dimensions** and strictly **segregated by
   - **Body & Balance**: Creaminess / Mouthfeel, Flavor Harmony
   - **Boba & Toppings** *(optional / N/A)*: Boba Texture (QQ), Boba Flavor, Topping Ratio & Quality
   - **Value & Overall**: Value for Price, Overall Rating
-- **Build segregation**: Every review requires a **sweetness %** (`0%`, `25%`, `30%`, `50%`, `70%`, `75%`, `100%`), **milk type** (when applicable, or `No milk / N/A`), and **toppings** (order-independent sorted set). Score profiles, cross-shop comparisons, review lists, and same-day duplicate checks are scoped strictly per `(drink, sweetness %, milk type, toppings)` build.
+- **Drink order segregation**: Every review requires a **sweetness %** (`0%`, `25%`, `30%`, `50%`, `70%`, `75%`, `100%`), **milk type** (when applicable, or `No milk / N/A`), and **toppings** (order-independent sorted set). Score profiles, cross-shop comparisons, review lists, and same-day duplicate checks are scoped strictly per `(drink, sweetness %, milk type, toppings)` order.
 - **Review photos in Cloudflare R2**: Attach up to 4 JPEG/PNG/WebP photos (max 5 MB each), displayed in a zero-JS scroll-snap carousel.
 - **Passwordless auth**: Magic-link email sign-in via Better Auth + Cloudflare Email Service (`noreply@ballinboba.com`).
-- **One-step shop & drink creation**: Add a shop (or pick an existing one), add a drink, and score its first build at `/shops/new`.
+- **One-step shop & drink creation**: Add a shop (or pick an existing one), add a drink, and score its first drink order at `/shops/new`.
 
 ## Local Development
 
@@ -23,7 +23,7 @@ npm install
 cp .dev.vars.example .dev.vars   # set a random BETTER_AUTH_SECRET
 npm run db:migrate:local
 npm run db:sync-catalog
-npm run db:seed-demo             # optional: load demo drinkers & multi-build reviews
+npm run db:seed-demo             # optional: load demo drinkers & multi-order reviews
 npm run dev
 ```
 

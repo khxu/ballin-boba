@@ -14,7 +14,7 @@ import { deleteReview, insertReview, updateReview } from "../db/reviews.ts";
 import { getActiveCity, getCities } from "../lib/city-context.ts";
 import { formatDate, todayInAppZone } from "../lib/dates.ts";
 import {
-  formatBuildLabel,
+  formatOrderLabel,
   parseConfigKey,
   splitKnownAndCustomToppings,
 } from "../lib/drink-config.ts";
@@ -32,7 +32,7 @@ import { reviewToInput, validateReview } from "../lib/validation.ts";
 import type { AppEnv } from "../types.ts";
 
 /**
- * Review a visit: create, edit, and delete (with segregated build config and
+ * Review a visit: create, edit, and delete (with segregated drink order config and
  * up to 4 R2-backed review photos).
  */
 
@@ -235,8 +235,8 @@ reviewRoutes.post("/:shopSlug/:drinkSlug/reviews", async (c) => {
       });
     }
 
-    const buildLabel = input.sweetnessPct !== null && input.milkType !== ""
-      ? formatBuildLabel(input.sweetnessPct, input.milkType, input.toppings)
+    const orderLabel = input.sweetnessPct !== null && input.milkType !== ""
+      ? formatOrderLabel(input.sweetnessPct, input.milkType, input.toppings)
       : input.configKey;
 
     const moderation = await moderateContent(c.env, {
@@ -246,7 +246,7 @@ reviewRoutes.post("/:shopSlug/:drinkSlug/reviews", async (c) => {
       context: {
         shop: drink.shopName,
         drink: drink.drinkName,
-        build: buildLabel,
+        order: orderLabel,
         overallRating: input.ratings.overall ?? null,
       },
       fields: {
@@ -421,8 +421,8 @@ reviewRoutes.post("/:shopSlug/:drinkSlug/reviews/:id", async (c) => {
       });
     }
 
-    const buildLabel = input.sweetnessPct !== null && input.milkType !== ""
-      ? formatBuildLabel(input.sweetnessPct, input.milkType, input.toppings)
+    const orderLabel = input.sweetnessPct !== null && input.milkType !== ""
+      ? formatOrderLabel(input.sweetnessPct, input.milkType, input.toppings)
       : input.configKey;
 
     const moderation = await moderateContent(c.env, {
@@ -432,7 +432,7 @@ reviewRoutes.post("/:shopSlug/:drinkSlug/reviews/:id", async (c) => {
       context: {
         shop: drink.shopName,
         drink: drink.drinkName,
-        build: buildLabel,
+        order: orderLabel,
         overallRating: input.ratings.overall ?? null,
       },
       fields: {

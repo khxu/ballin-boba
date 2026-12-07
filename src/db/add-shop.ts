@@ -11,7 +11,7 @@ import { type CityInput, findOrCreateCity, normalizeCityInput } from "./cities.t
 
 /**
  * Validation, slug generation, and D1 persistence helpers for adding a new
- * boba shop + drink and scoring its first build in one step (`/shops/new`).
+ * boba shop + drink and scoring its first drink order in one step (`/shops/new`).
  */
 
 export const MAX_SHOP_NAME_LENGTH = 120;

@@ -17,7 +17,7 @@ import { MAX_REVIEW_LENGTH } from "../lib/validation.ts";
 import { RatingInput } from "./RatingInput.tsx";
 
 /**
- * Shared fields for the segregated order build (Sweetness %, Milk Type, Toppings),
+ * Shared fields for the segregated drink order (Sweetness %, Milk Type, Toppings),
  * visit details (price, size, ice), R2 photos, 9 dimensions, and written notes.
  * Reused by both `ReviewForm` and `AddShopForm`.
  */
@@ -57,14 +57,14 @@ export function ReviewFields(
         {errors.visitedAt && <p class="mt-1 text-xs text-rose-700">{errors.visitedAt}</p>}
       </section>
 
-      {/* 2. Exact Order Build (Segregating axes: Sweetness %, Milk Type, Toppings) */}
+      {/* 2. Exact Drink Order (Segregating axes: Sweetness %, Milk Type, Toppings) */}
       <fieldset
-        aria-labelledby="order-build-heading"
+        aria-labelledby="drink-order-heading"
         class="min-w-0 space-y-5 rounded-lg border border-neutral-200 bg-white p-4"
       >
         <div>
-          <h2 id="order-build-heading" class="text-sm font-semibold text-neutral-900">
-            Exact order build
+          <h2 id="drink-order-heading" class="text-sm font-semibold text-neutral-900">
+            Exact drink order
           </h2>
           <p class="mt-0.5 text-xs text-neutral-500">
             Reviews are grouped separately by sweetness %, milk type, and toppings so ratings compare
@@ -170,7 +170,7 @@ export function ReviewFields(
       >
         <h2 id="visit-details-heading" class="text-sm font-semibold text-neutral-800">
           Cup size, ice &amp; price{" "}
-          <span class="font-normal text-neutral-500">(optional — does not split builds)</span>
+          <span class="font-normal text-neutral-500">(optional — does not split orders)</span>
         </h2>
         <div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
@@ -431,13 +431,13 @@ export function ReviewForm(
       {conflict && (
         <div class="rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
           <p class="font-medium">
-            You already reviewed this exact build on {conflict.visitedAt}.
+            You already reviewed this exact order on {conflict.visitedAt}.
           </p>
           <p class="mt-1">
             <a href={conflict.editHref} class="underline">
               Edit your existing review
             </a>
-            , change the order build, or pick a different date.
+            , change the drink order, or pick a different date.
           </p>
         </div>
       )}

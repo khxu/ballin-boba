@@ -29,7 +29,7 @@ function averageScore(review: Review): number {
 }
 
 /**
- * One drinker's review card on a drink page: build badges, optional ice/size/price,
+ * One drinker's review card on a drink page: drink order badges, optional ice/size/price,
  * photo carousel, written notes, and edit/delete actions.
  */
 export function ReviewCard(
@@ -72,7 +72,7 @@ export function ReviewCard(
         </p>
       </header>
 
-      {/* Order build & visit metadata badges */}
+      {/* Drink order & visit metadata badges */}
       <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
         <span class="rounded-full bg-neutral-900 px-2 py-0.5 font-medium text-white">
           {formatSweetness(review.sweetnessPct)}

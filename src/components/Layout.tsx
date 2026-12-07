@@ -64,7 +64,7 @@ export function Layout(
         <main class="mx-auto max-w-5xl px-4 py-8">{children}</main>
         <footer class="mx-auto max-w-5xl px-4 pb-10 text-sm text-neutral-600">
           <p>
-            Ballin Boba — 9-dimension boba ratings by exact order build.{" "}
+            Ballin Boba — 9-dimension boba ratings by exact drink order.{" "}
             <a href="/cities" class="underline hover:text-neutral-900">Cities</a>{" "}
             · <a href="/all" class="underline hover:text-neutral-900">All cities</a>{" "}
             · <a href="/about" class="underline hover:text-neutral-900">How ratings work</a>{" "}
