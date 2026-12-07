@@ -144,10 +144,10 @@ function DmcaPage(
             />
           </div>
 
-          <fieldset class="space-y-4">
-            <legend class="text-base font-semibold text-neutral-900">
+          <fieldset aria-labelledby="dmca-contact-heading" class="min-w-0 space-y-4">
+            <h2 id="dmca-contact-heading" class="text-base font-semibold text-neutral-900">
               1. Your contact information
-            </legend>
+            </h2>
 
             <div class="grid gap-4 sm:grid-cols-2">
               <div>
@@ -254,10 +254,13 @@ function DmcaPage(
             </div>
           </fieldset>
 
-          <fieldset class="space-y-4 border-t border-neutral-100 pt-5">
-            <legend class="text-base font-semibold text-neutral-900">
+          <fieldset
+            aria-labelledby="dmca-work-heading"
+            class="min-w-0 space-y-4 border-t border-neutral-100 pt-5"
+          >
+            <h2 id="dmca-work-heading" class="text-base font-semibold text-neutral-900">
               2. Copyrighted work &amp; allegedly infringing material
-            </legend>
+            </h2>
 
             <div>
               <label for="copyrightedWork" class="block text-sm font-medium text-neutral-800">
@@ -327,10 +330,13 @@ function DmcaPage(
             </div>
           </fieldset>
 
-          <fieldset class="space-y-4 border-t border-neutral-100 pt-5">
-            <legend class="text-base font-semibold text-neutral-900">
+          <fieldset
+            aria-labelledby="dmca-statements-heading"
+            class="min-w-0 space-y-4 border-t border-neutral-100 pt-5"
+          >
+            <h2 id="dmca-statements-heading" class="text-base font-semibold text-neutral-900">
               3. Required statements &amp; electronic signature
-            </legend>
+            </h2>
 
             <div>
               <label class="flex items-start gap-2.5 text-sm text-neutral-800">

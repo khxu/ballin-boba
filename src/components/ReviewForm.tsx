@@ -260,13 +260,20 @@ export function ReviewFields(
       })}
 
       {/* 5. Review Photos (R2) */}
-      <fieldset class="rounded-lg border border-neutral-200 bg-white p-4">
-        <legend class="text-sm font-semibold text-neutral-800">
+      <fieldset
+        aria-labelledby="photos-heading"
+        class="min-w-0 rounded-lg border border-neutral-200 bg-white p-4"
+      >
+        <label
+          for="photos"
+          id="photos-heading"
+          class="block text-sm font-semibold text-neutral-800"
+        >
           Photos{" "}
           <span class="font-normal text-neutral-500">
             (optional, up to {MAX_PHOTOS_PER_REVIEW} JPEG/PNG/WebP, max 5 MB each)
           </span>
-        </legend>
+        </label>
 
         {existingPhotos.length > 0 && (
           <div class="mt-3">

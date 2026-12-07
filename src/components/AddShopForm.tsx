@@ -95,8 +95,11 @@ export function AddShopForm(
       )}
 
       {/* Shop details */}
-      <fieldset class="space-y-4 rounded-lg border border-neutral-200 bg-white p-4">
-        <legend class="text-sm font-semibold text-neutral-900">Boba shop</legend>
+      <fieldset
+        aria-labelledby="shop-details-heading"
+        class="min-w-0 space-y-4 rounded-lg border border-neutral-200 bg-white p-4"
+      >
+        <h2 id="shop-details-heading" class="text-sm font-semibold text-neutral-900">Boba shop</h2>
 
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
@@ -177,8 +180,11 @@ export function AddShopForm(
       </fieldset>
 
       {/* Drink details */}
-      <fieldset class="space-y-4 rounded-lg border border-neutral-200 bg-white p-4">
-        <legend class="text-sm font-semibold text-neutral-900">Drink</legend>
+      <fieldset
+        aria-labelledby="drink-details-heading"
+        class="min-w-0 space-y-4 rounded-lg border border-neutral-200 bg-white p-4"
+      >
+        <h2 id="drink-details-heading" class="text-sm font-semibold text-neutral-900">Drink</h2>
 
         <div>
           <label for="drinkName" class="block text-sm font-medium text-neutral-800">
