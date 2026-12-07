@@ -3,12 +3,12 @@ import { formatLocationLabel } from "../db/cities.ts";
 import type {
   CompareScope,
   Drink,
-  DrinkBuildSummary,
+  DrinkOrderSummary,
   Shop,
   ShopMetricSummary,
 } from "../db/queries.ts";
 import type { Snapshot } from "../db/snapshots.ts";
-import { formatBuildLabel } from "../lib/drink-config.ts";
+import { formatOrderLabel } from "../lib/drink-config.ts";
 import { formatAverage, pluralize } from "../lib/format.ts";
 import {
   CATEGORIES,
@@ -95,7 +95,7 @@ function buildComparisonsForMetric(
   currentReviewers: number,
   drink: Drink,
   shop: Shop,
-  activeBuild: DrinkBuildSummary,
+  activeOrder: DrinkOrderSummary,
   shopComparisons: ShopMetricSummary[],
   compareScope: CompareScope,
 ): ComparisonEntry[] {
@@ -106,7 +106,7 @@ function buildComparisonsForMetric(
       id: "current",
       label: shop.name,
       sublabel: `${drink.name} · ${
-        formatBuildLabel(activeBuild.sweetnessPct, activeBuild.milkType, activeBuild.toppings)
+        formatOrderLabel(activeOrder.sweetnessPct, activeOrder.milkType, activeOrder.toppings)
       }`,
       href: null,
       score: currentAvg,
@@ -156,14 +156,14 @@ function formatScoreBreakdown(counts: number[]): string {
 }
 
 /**
- * Unified 9-dimension Score Explorer scoped strictly to the active drink build.
+ * Unified 9-dimension Score Explorer scoped strictly to the active drink order.
  */
 export function HistogramGrid(
   {
     snapshot,
     drink,
     shop,
-    activeBuild,
+    activeOrder,
     shopComparisons = [],
     compareScope = "city",
     hasOtherCities = false,
@@ -172,7 +172,7 @@ export function HistogramGrid(
     snapshot: Snapshot;
     drink: Drink;
     shop: Shop;
-    activeBuild: DrinkBuildSummary;
+    activeOrder: DrinkOrderSummary;
     shopComparisons?: ShopMetricSummary[];
     compareScope?: CompareScope;
     hasOtherCities?: boolean;
@@ -184,10 +184,10 @@ export function HistogramGrid(
   const comparisonScopeLabel = compareScope === "all"
     ? "all cities"
     : `${shop.cityName} shops`;
-  const buildLabel = formatBuildLabel(
-    activeBuild.sweetnessPct,
-    activeBuild.milkType,
-    activeBuild.toppings,
+  const orderLabel = formatOrderLabel(
+    activeOrder.sweetnessPct,
+    activeOrder.milkType,
+    activeOrder.toppings,
   );
 
   const statsList: MetricStats[] = METRICS.map((metric) => {
@@ -230,7 +230,7 @@ export function HistogramGrid(
         stat.count,
         drink,
         shop,
-        activeBuild,
+        activeOrder,
         shopComparisons,
         compareScope,
       ).map((entry) => ({
@@ -283,7 +283,7 @@ export function HistogramGrid(
   const initialMetric = payloadMetrics[defaultKey] ?? payloadMetrics[METRICS[0].key];
   const initialRank = initialMetric.comparisons.findIndex((c) => c.isCurrent) + 1;
   const ticks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-  const configParam = `config=${encodeURIComponent(activeBuild.configKey)}`;
+  const configParam = `config=${encodeURIComponent(activeOrder.configKey)}`;
 
   return (
     <section
@@ -294,7 +294,7 @@ export function HistogramGrid(
     >
       <div class="mb-3">
         <h2 id="score-explorer-heading" class="text-lg font-semibold text-neutral-900">
-          Score profile for {buildLabel}
+          Score profile for {orderLabel}
         </h2>
         <p class="mt-0.5 text-xs text-neutral-500">
           Hover or click any dimension to compare against other {comparisonScopeLabel}.
@@ -302,7 +302,7 @@ export function HistogramGrid(
       </div>
 
       <p class="mb-3 text-xs text-neutral-500">
-        Latest visit per drinker for this build · {pluralize(currentReviewers, "drinker")}
+        Latest visit per drinker for this order · {pluralize(currentReviewers, "drinker")}
         {Number(snapshot.reviewsCount) !== currentReviewers &&
           ` · ${pluralize(Number(snapshot.reviewsCount), "visit")}`}
       </p>
@@ -313,7 +313,7 @@ export function HistogramGrid(
             viewBox={`0 0 ${svgWidth} ${svgHeight}`}
             class="se-svg h-auto w-full select-none"
             role="img"
-            aria-label={`9-dimension score dot plot for ${drink.name} (${buildLabel}) at ${shop.name}`}
+            aria-label={`9-dimension score dot plot for ${drink.name} (${orderLabel}) at ${shop.name}`}
           >
             {ticks.map((tick) => {
               const x = xForScore(tick);
@@ -656,7 +656,7 @@ export function HistogramGrid(
                         )}
                       {entry.isCurrent && (
                         <span class="shrink-0 rounded bg-neutral-900 px-1.5 py-0.5 text-[10px] font-medium text-white">
-                          this build
+                          this order
                         </span>
                       )}
                     </div>

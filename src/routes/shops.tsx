@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { getViewer, signInPath } from "../auth/session.ts";
 import { AddShopForm } from "../components/AddShopForm.tsx";
-import { BuildSelector } from "../components/BuildSelector.tsx";
+import { OrderSelector } from "../components/OrderSelector.tsx";
 import { averageFromSnapshot, HistogramGrid } from "../components/HistogramGrid.tsx";
 import { Layout } from "../components/Layout.tsx";
 import { PriceHistorySection } from "../components/PriceHistorySection.tsx";
@@ -24,7 +24,7 @@ import {
 import { insertReview } from "../db/reviews.ts";
 import { getActiveCity, getCities, setCityCookie } from "../lib/city-context.ts";
 import { formatDate } from "../lib/dates.ts";
-import { drinkSizeLabel, formatBuildLabel } from "../lib/drink-config.ts";
+import { drinkSizeLabel, formatOrderLabel } from "../lib/drink-config.ts";
 import { getDrinkTypeMeta } from "../lib/drink-types.ts";
 import { formatAverage, formatPrice, pluralize, scoreChipClass } from "../lib/format.ts";
 import { moderateContent } from "../lib/moderation.ts";
@@ -39,7 +39,7 @@ import type { AppEnv } from "../types.ts";
 
 export const shopRoutes = new Hono<AppEnv>();
 
-// ---- Add a shop + drink + first build review in one step --------------------
+// ---- Add a shop + drink + first drink order review in one step --------------
 
 shopRoutes.get("/shops/new", async (c) => {
   const viewer = getViewer(c);
@@ -183,8 +183,8 @@ shopRoutes.post("/shops/new", async (c) => {
   }
 
   const reviewInput = validation.input.review;
-  const buildLabel = reviewInput.sweetnessPct !== null && reviewInput.milkType !== ""
-    ? formatBuildLabel(reviewInput.sweetnessPct, reviewInput.milkType, reviewInput.toppings)
+  const orderLabel = reviewInput.sweetnessPct !== null && reviewInput.milkType !== ""
+    ? formatOrderLabel(reviewInput.sweetnessPct, reviewInput.milkType, reviewInput.toppings)
     : reviewInput.configKey;
 
   const moderation = await moderateContent(c.env, {
@@ -193,7 +193,7 @@ shopRoutes.post("/shops/new", async (c) => {
     userId: viewer.id,
     context: {
       drinkType: validation.input.drinkType || null,
-      build: buildLabel,
+      order: orderLabel,
       overallRating: reviewInput.ratings.overall ?? null,
     },
     fields: {
@@ -415,7 +415,7 @@ shopRoutes.get("/:shopSlug", async (c) => {
                   <p class="mt-3 text-xs text-neutral-500">
                     {drink.reviewCount === 0
                       ? "No ratings yet"
-                      : `${pluralize(drink.buildCount, "build")} · ${
+                      : `${pluralize(drink.orderCount, "order")} · ${
                         pluralize(drink.reviewCount, "review")
                       }`}
                     {drink.latestPriceCents != null &&
@@ -455,11 +455,11 @@ shopRoutes.get("/:shopSlug/:drinkSlug", async (c) => {
   const {
     shop,
     drink,
-    builds,
-    activeBuild,
+    orders,
+    activeOrder,
     snapshot,
     reviews,
-    totalReviewsForBuild,
+    totalReviewsForOrder,
     priceHistory,
     latestPrice,
     shopComparisons,
@@ -470,12 +470,12 @@ shopRoutes.get("/:shopSlug/:drinkSlug", async (c) => {
   const basePath = `/${shop.slug}/${drink.slug}`;
   const typeMeta = getDrinkTypeMeta(drink.drinkType);
   const activeOverall = snapshot ? averageFromSnapshot(snapshot) : null;
-  const newReviewForActiveBuild = activeBuild
-    ? `${basePath}/reviews/new?config=${encodeURIComponent(activeBuild.configKey)}`
+  const newReviewForActiveOrder = activeOrder
+    ? `${basePath}/reviews/new?config=${encodeURIComponent(activeOrder.configKey)}`
     : `${basePath}/reviews/new`;
   const newReviewBlank = `${basePath}/reviews/new`;
-  const fromLastHref = activeBuild
-    ? `${basePath}/reviews/new?from=last&config=${encodeURIComponent(activeBuild.configKey)}`
+  const fromLastHref = activeOrder
+    ? `${basePath}/reviews/new?from=last&config=${encodeURIComponent(activeOrder.configKey)}`
     : `${basePath}/reviews/new?from=last`;
 
   return c.html(
@@ -519,10 +519,10 @@ shopRoutes.get("/:shopSlug/:drinkSlug", async (c) => {
             </span>
           )}
           <a
-            href={viewer ? newReviewForActiveBuild : signInPath(newReviewForActiveBuild)}
+            href={viewer ? newReviewForActiveOrder : signInPath(newReviewForActiveOrder)}
             class="rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700"
           >
-            {activeBuild ? "Review this build" : "Write first review"}
+            {activeOrder ? "Review this order" : "Write first review"}
           </a>
           {viewer && viewerHasPriorReview && (
             <a
@@ -536,24 +536,24 @@ shopRoutes.get("/:shopSlug/:drinkSlug", async (c) => {
       </header>
 
       <div class="space-y-6">
-        {builds.length > 0 && (
-          <BuildSelector
-            builds={builds}
-            activeBuild={activeBuild}
+        {orders.length > 0 && (
+          <OrderSelector
+            orders={orders}
+            activeOrder={activeOrder}
             basePath={basePath}
             compareScope={compareScope}
-            reviewThisHref={viewer ? newReviewForActiveBuild : signInPath(newReviewForActiveBuild)}
+            reviewThisHref={viewer ? newReviewForActiveOrder : signInPath(newReviewForActiveOrder)}
             reviewOtherHref={viewer ? newReviewBlank : signInPath(newReviewBlank)}
           />
         )}
 
-        {snapshot && activeBuild
+        {snapshot && activeOrder
           ? (
             <HistogramGrid
               snapshot={snapshot}
               drink={drink}
               shop={shop}
-              activeBuild={activeBuild}
+              activeOrder={activeOrder}
               shopComparisons={shopComparisons}
               compareScope={compareScope}
               hasOtherCities={hasOtherCities}
@@ -582,20 +582,20 @@ shopRoutes.get("/:shopSlug/:drinkSlug", async (c) => {
           drinkName={drink.name}
         />
 
-        {/* Reviews strictly for the active build */}
-        {activeBuild && (
+        {/* Reviews strictly for the active drink order */}
+        {activeOrder && (
           <section aria-labelledby="reviews-heading" class="space-y-4">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="reviews-heading" class="text-xl font-semibold">
                 Reviews for{" "}
                 <span class="text-neutral-700">
-                  {formatBuildLabel(
-                    activeBuild.sweetnessPct,
-                    activeBuild.milkType,
-                    activeBuild.toppings,
+                  {formatOrderLabel(
+                    activeOrder.sweetnessPct,
+                    activeOrder.milkType,
+                    activeOrder.toppings,
                   )}
                 </span>{" "}
-                ({totalReviewsForBuild})
+                ({totalReviewsForOrder})
               </h2>
             </div>
 
@@ -611,10 +611,10 @@ shopRoutes.get("/:shopSlug/:drinkSlug", async (c) => {
               ))}
             </div>
 
-            {totalReviewsForBuild > reviews.length && limit < 100 && (
+            {totalReviewsForOrder > reviews.length && limit < 100 && (
               <div class="pt-2 text-center">
                 <a
-                  href={`${basePath}?config=${encodeURIComponent(activeBuild.configKey)}&limit=${
+                  href={`${basePath}?config=${encodeURIComponent(activeOrder.configKey)}&limit=${
                     Math.min(100, limit + 25)
                   }`}
                   class="inline-block rounded border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50"

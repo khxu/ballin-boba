@@ -5,7 +5,7 @@ import { snapshotStatements } from "./snapshots.ts";
 
 /**
  * Atomic D1 writes for reviews (including R2 photo metadata and price history)
- * batched with per-build snapshot refreshes.
+ * batched with per-order snapshot refreshes.
  */
 
 const INSERT_SQL = `INSERT INTO DrinkReviews (
@@ -136,7 +136,7 @@ export async function insertReview(
 
 /**
  * Updates a review, its photos, and price observation. If `configKey` changed,
- * atomically refreshes both the previous build and the new build snapshots.
+ * atomically refreshes both the previous order and the new order snapshots.
  */
 export async function updateReview(
   db: D1Database,
@@ -274,7 +274,7 @@ export async function deleteReview(
 
 /**
  * Admin-only review takedown (used from `/admin/moderation`). Removes the review,
- * its photos, and its price observation, then refreshes that build's histograms.
+ * its photos, and its price observation, then refreshes that order's histograms.
  */
 export async function deleteReviewAsAdmin(
   db: D1Database,

@@ -229,7 +229,7 @@ export interface ModerationSubmissionInput {
   userId: string | null;
   /** Structured key/value fields that make up the user's submission. */
   fields: Record<string, string | number | null | undefined>;
-  /** Optional non-user-authored context (e.g. shop/drink/build metadata for a review). */
+  /** Optional non-user-authored context (e.g. shop/drink/order metadata for a review). */
   context?: Record<string, string | number | null | undefined>;
   /** Optional validated uploaded photos to inspect multimodally. */
   photos?: ValidatedPhoto[];

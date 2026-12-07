@@ -45,7 +45,7 @@ export interface Drink {
 }
 
 export interface DrinkListItem extends Drink {
-  buildCount: number;
+  orderCount: number;
   reviewCount: number;
   averageOverall: number | null;
   latestPriceCents: number | null;
@@ -53,7 +53,7 @@ export interface DrinkListItem extends Drink {
   latestPriceObservedAt: string | null;
 }
 
-export interface DrinkBuildSummary {
+export interface DrinkOrderSummary {
   configKey: string;
   sweetnessPct: number;
   milkType: MilkTypeKey;
@@ -114,11 +114,11 @@ export type CompareScope = "city" | "all";
 export interface DrinkPageData {
   shop: Shop;
   drink: Drink;
-  builds: DrinkBuildSummary[];
-  activeBuild: DrinkBuildSummary | null;
+  orders: DrinkOrderSummary[];
+  activeOrder: DrinkOrderSummary | null;
   snapshot: Snapshot | null;
   reviews: Review[];
-  totalReviewsForBuild: number;
+  totalReviewsForOrder: number;
   priceHistory: PriceObservation[];
   latestPrice: PriceObservation | null;
   shopComparisons: ShopMetricSummary[];
@@ -294,7 +294,7 @@ export async function listDrinksForShop(db: D1Database, shopId: number): Promise
     .prepare(`
       SELECT
         d.id, d.name, d.slug, d.description, d.drinkType, d.milkApplicable, d.shopId,
-        COUNT(DISTINCT r.configKey) AS buildCount,
+        COUNT(DISTINCT r.configKey) AS orderCount,
         COUNT(DISTINCT r.id) AS reviewCount,
         (
           SELECT AVG(latest.overall)
@@ -338,7 +338,7 @@ export async function listDrinksForShop(db: D1Database, shopId: number): Promise
     const rawSize = row.latestDrinkSize == null ? null : String(row.latestDrinkSize);
     return {
       ...mapDrink(row),
-      buildCount: Number(row.buildCount ?? 0),
+      orderCount: Number(row.orderCount ?? 0),
       reviewCount: Number(row.reviewCount ?? 0),
       averageOverall: row.averageOverall == null ? null : Number(row.averageOverall),
       latestPriceCents: row.latestPriceCents == null ? null : Number(row.latestPriceCents),
@@ -350,10 +350,10 @@ export async function listDrinksForShop(db: D1Database, shopId: number): Promise
   });
 }
 
-export async function listBuildsForDrink(
+export async function listOrdersForDrink(
   db: D1Database,
   drinkId: number,
-): Promise<DrinkBuildSummary[]> {
+): Promise<DrinkOrderSummary[]> {
   const { results } = await db
     .prepare(`
       SELECT
@@ -527,16 +527,16 @@ export async function getDrinkPage(
   const limit = Math.max(0, Math.min(options.limit ?? 25, 100));
   const compareScope: CompareScope = options.compareScope === "all" ? "all" : "city";
 
-  const builds = await listBuildsForDrink(db, drink.id);
+  const orders = await listOrdersForDrink(db, drink.id);
   const requestedConfig = options.configKey?.trim() || null;
-  const activeBuild = requestedConfig
-    ? builds.find((b) => b.configKey === requestedConfig) ?? builds[0] ?? null
-    : builds[0] ?? null;
+  const activeOrder = requestedConfig
+    ? orders.find((o) => o.configKey === requestedConfig) ?? orders[0] ?? null
+    : orders[0] ?? null;
 
   const [snapshot, reviewsRes, priceRes, shopComparisons, otherCityRow, viewerPriorRow] =
     await Promise.all([
-      activeBuild ? latestSnapshot(db, drink.id, activeBuild.configKey) : Promise.resolve(null),
-      activeBuild && limit > 0
+      activeOrder ? latestSnapshot(db, drink.id, activeOrder.configKey) : Promise.resolve(null),
+      activeOrder && limit > 0
         ? db
           .prepare(`
             SELECT
@@ -554,7 +554,7 @@ export async function getDrinkPage(
             ORDER BY r.visitedAt DESC, r.createdAt DESC, r.id DESC
             LIMIT ?
           `)
-          .bind(drink.id, activeBuild.configKey, limit)
+          .bind(drink.id, activeOrder.configKey, limit)
           .all<Record<string, unknown>>()
         : Promise.resolve({ results: [] as Record<string, unknown>[] }),
       db
@@ -609,11 +609,11 @@ export async function getDrinkPage(
   return {
     shop,
     drink,
-    builds,
-    activeBuild,
+    orders,
+    activeOrder,
     snapshot,
     reviews,
-    totalReviewsForBuild: activeBuild?.reviewsCount ?? 0,
+    totalReviewsForOrder: activeOrder?.reviewsCount ?? 0,
     priceHistory,
     latestPrice: priceHistory.length > 0 ? priceHistory[priceHistory.length - 1] : null,
     shopComparisons,
