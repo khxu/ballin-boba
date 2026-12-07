@@ -1,4 +1,3 @@
-import { averageScore, renderReviewPlot } from "../charts/review.ts";
 import type { Review } from "../db/queries.ts";
 import { formatDate, formatTimestamp } from "../lib/dates.ts";
 import {
@@ -9,11 +8,29 @@ import {
   milkTypeLabel,
 } from "../lib/drink-config.ts";
 import { displayName, formatAverage, formatPrice, scoreChipClass } from "../lib/format.ts";
+import { METRICS } from "../lib/metrics.ts";
 import { PhotoCarousel } from "./PhotoCarousel.tsx";
+
+/** Plain average across rated dimensions (skipping N/A dimensions). */
+function averageScore(review: Review): number {
+  let sum = 0;
+  let count = 0;
+  for (const metric of METRICS) {
+    const raw = review[metric.key];
+    if (raw != null) {
+      const value = Number(raw);
+      if (Number.isFinite(value)) {
+        sum += value;
+        count += 1;
+      }
+    }
+  }
+  return count === 0 ? 0 : sum / count;
+}
 
 /**
  * One drinker's review card on a drink page: build badges, optional ice/size/price,
- * photo carousel, written notes, server-rendered bar chart, and edit/delete actions.
+ * photo carousel, written notes, and edit/delete actions.
  */
 export function ReviewCard(
   {
@@ -88,17 +105,13 @@ export function ReviewCard(
         </div>
       )}
 
-      <div class="mt-3 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-        <div class="text-sm text-neutral-700">
-          {review.review
-            ? <p class="whitespace-pre-line">{review.review}</p>
-            : <p class="italic text-neutral-400">No written notes.</p>}
-          <p class="mt-3 text-xs text-neutral-400">
-            Added {formatTimestamp(review.createdAt)}
-          </p>
-        </div>
-
-        <div dangerouslySetInnerHTML={{ __html: renderReviewPlot(review, author) }} />
+      <div class="mt-3 text-sm text-neutral-700">
+        {review.review
+          ? <p class="whitespace-pre-line">{review.review}</p>
+          : <p class="italic text-neutral-400">No written notes.</p>}
+        <p class="mt-3 text-xs text-neutral-400">
+          Added {formatTimestamp(review.createdAt)}
+        </p>
       </div>
 
       {isOwn && (
