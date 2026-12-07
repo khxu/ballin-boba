@@ -1,2 +1,6 @@
 # Copy to `.dev.vars` (gitignored) for local development.
 BETTER_AUTH_SECRET=replace-with-a-random-32-byte-hex-secret
+# Optional comma-separated admin emails for /admin/moderation
+ADMIN_EMAILS=you@example.com
+# Optional moderation mode override: enforce | shadow | off
+MODERATION_MODE=enforce

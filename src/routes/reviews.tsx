@@ -3,6 +3,7 @@ import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { getViewer, signInPath, type Viewer } from "../auth/session.ts";
 import { Layout } from "../components/Layout.tsx";
 import { ReviewForm } from "../components/ReviewForm.tsx";
+import { recordModerationLog } from "../db/moderation.ts";
 import {
   findReviewByVisit,
   getDrinkPage,
@@ -12,7 +13,12 @@ import {
 import { deleteReview, insertReview, updateReview } from "../db/reviews.ts";
 import { getActiveCity, getCities } from "../lib/city-context.ts";
 import { formatDate, todayInAppZone } from "../lib/dates.ts";
-import { parseConfigKey, splitKnownAndCustomToppings } from "../lib/drink-config.ts";
+import {
+  formatBuildLabel,
+  parseConfigKey,
+  splitKnownAndCustomToppings,
+} from "../lib/drink-config.ts";
+import { moderateContent } from "../lib/moderation.ts";
 import {
   deleteR2Objects,
   extractPhotoFiles,
@@ -222,9 +228,47 @@ reviewRoutes.post("/:shopSlug/:drinkSlug/reviews", async (c) => {
       });
     }
 
+    const buildLabel = input.sweetnessPct !== null && input.milkType !== ""
+      ? formatBuildLabel(input.sweetnessPct, input.milkType, input.toppings)
+      : input.configKey;
+
+    const moderation = await moderateContent(c.env, {
+      contentType: "review",
+      action: "create",
+      userId: viewer.id,
+      context: {
+        shop: drink.shopName,
+        drink: drink.drinkName,
+        build: buildLabel,
+        overallRating: input.ratings.overall ?? null,
+      },
+      fields: {
+        customToppings: input.customToppings,
+        review: input.review,
+      },
+      photos: photoCheck.photos,
+    });
+
+    if (moderation.decision === "block") {
+      await recordModerationLog(c.env.DB, moderation, { parentId: drink.drinkId });
+      errors.moderation = moderation.userMessage ??
+        "We couldn't publish this review right now. Please revise your submission and try again.";
+      return renderForm(c, viewer, drink, {
+        action: `${drink.basePath}/reviews`,
+        cancelHref: drink.basePath,
+        values: input,
+        errors,
+        missingName: !viewer.name,
+        submitLabel: "Publish review",
+        status: 422,
+        title: "Review a visit",
+      });
+    }
+
     const uploaded = await uploadReviewPhotos(c.env.PHOTOS, photoCheck.photos, 0);
+    let reviewId: number | null = null;
     try {
-      await insertReview(
+      reviewId = await insertReview(
         c.env.DB,
         drink.drinkId,
         drink.shopId,
@@ -260,6 +304,11 @@ reviewRoutes.post("/:shopSlug/:drinkSlug/reviews", async (c) => {
         title: "Review a visit",
       });
     }
+
+    await recordModerationLog(c.env.DB, moderation, {
+      contentId: reviewId,
+      parentId: drink.drinkId,
+    });
 
     return c.redirect(`${drink.basePath}?config=${encodeURIComponent(input.configKey)}`);
   }
@@ -358,6 +407,46 @@ reviewRoutes.post("/:shopSlug/:drinkSlug/reviews/:id", async (c) => {
       });
     }
 
+    const buildLabel = input.sweetnessPct !== null && input.milkType !== ""
+      ? formatBuildLabel(input.sweetnessPct, input.milkType, input.toppings)
+      : input.configKey;
+
+    const moderation = await moderateContent(c.env, {
+      contentType: "review",
+      action: "update",
+      userId: viewer.id,
+      context: {
+        shop: drink.shopName,
+        drink: drink.drinkName,
+        build: buildLabel,
+        overallRating: input.ratings.overall ?? null,
+      },
+      fields: {
+        customToppings: input.customToppings,
+        review: input.review,
+      },
+      photos: photoCheck.photos,
+    });
+
+    if (moderation.decision === "block") {
+      await recordModerationLog(c.env.DB, moderation, {
+        contentId: existing.id,
+        parentId: drink.drinkId,
+      });
+      errors.moderation = moderation.userMessage ??
+        "We couldn't save these changes right now. Please revise your submission and try again.";
+      return renderForm(c, viewer, drink, {
+        action: `${drink.basePath}/reviews/${existing.id}`,
+        cancelHref: `${drink.basePath}?config=${encodeURIComponent(existing.configKey)}`,
+        values: input,
+        errors,
+        existingPhotos: existing.photos,
+        submitLabel: "Save changes",
+        status: 422,
+        title: "Edit review",
+      });
+    }
+
     const uploaded = await uploadReviewPhotos(c.env.PHOTOS, photoCheck.photos, keptCount);
     try {
       const result = await updateReview(
@@ -378,6 +467,11 @@ reviewRoutes.post("/:shopSlug/:drinkSlug/reviews/:id", async (c) => {
       await deleteR2Objects(c.env.PHOTOS, uploaded.map((p) => p.r2Key));
       throw err;
     }
+
+    await recordModerationLog(c.env.DB, moderation, {
+      contentId: existing.id,
+      parentId: drink.drinkId,
+    });
 
     return c.redirect(
       `${drink.basePath}?config=${encodeURIComponent(input.configKey)}#review-${existing.id}`,

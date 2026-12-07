@@ -2,7 +2,9 @@ import { Hono } from "hono";
 import { createAuth } from "../auth/auth.ts";
 import { getViewer, safeNext, signInPath } from "../auth/session.ts";
 import { Layout } from "../components/Layout.tsx";
+import { recordModerationLog } from "../db/moderation.ts";
 import { getActiveCity, getCities } from "../lib/city-context.ts";
+import { moderateContent } from "../lib/moderation.ts";
 import type { AppEnv } from "../types.ts";
 
 export const authRoutes = new Hono<AppEnv>();
@@ -95,12 +97,37 @@ authRoutes.post("/sign-in", async (c) => {
     );
   }
 
+  const trimmedName = name.slice(0, 60);
+  const nameModeration = trimmedName
+    ? await moderateContent(c.env, {
+      contentType: "user_profile",
+      action: "create",
+      userId: null,
+      fields: {
+        displayName: trimmedName,
+      },
+    })
+    : null;
+
+  if (nameModeration?.decision === "block") {
+    await recordModerationLog(c.env.DB, nameModeration);
+    return c.redirect(
+      signInPath(next) +
+        `&error=${
+          encodeURIComponent(
+            nameModeration.userMessage ??
+              "We couldn't use that display name right now. Please choose another name and try again.",
+          )
+        }`,
+    );
+  }
+
   try {
     const auth = createAuth(c.env, c.req.url);
     await auth.api.signInMagicLink({
       body: {
         email,
-        ...(name ? { name } : {}),
+        ...(trimmedName ? { name: trimmedName } : {}),
         callbackURL: next,
         errorCallbackURL: `/sign-in?error=${
           encodeURIComponent("That sign-in link expired or was already used. Request a fresh one.")
@@ -114,6 +141,10 @@ authRoutes.post("/sign-in", async (c) => {
       signInPath(next) +
         `&error=${encodeURIComponent("We couldn't send that email right now. Try again in a minute.")}`,
     );
+  }
+
+  if (nameModeration) {
+    await recordModerationLog(c.env.DB, nameModeration);
   }
 
   return c.redirect(`/sign-in/check-email?email=${encodeURIComponent(email)}`);
@@ -213,6 +244,20 @@ authRoutes.get("/account", (c) => {
             Save changes
           </button>
         </form>
+
+        {viewer.isAdmin && (
+          <div class="mt-6 border-t border-neutral-200 pt-4 text-xs">
+            <p class="font-semibold uppercase tracking-wide text-neutral-400">Admin</p>
+            <p class="mt-1.5">
+              <a
+                href="/admin/moderation"
+                class="font-medium text-emerald-800 underline hover:text-emerald-950"
+              >
+                Content Moderation Console →
+              </a>
+            </p>
+          </div>
+        )}
       </div>
     </Layout>,
   );
@@ -228,12 +273,35 @@ authRoutes.post("/account", async (c) => {
     return c.redirect(`/account?error=${encodeURIComponent("Display name must be 60 characters or fewer.")}`);
   }
 
+  const moderation = await moderateContent(c.env, {
+    contentType: "user_profile",
+    action: "update",
+    userId: viewer.id,
+    fields: {
+      displayName: name,
+    },
+  });
+
+  if (moderation.decision === "block") {
+    await recordModerationLog(c.env.DB, moderation);
+    return c.redirect(
+      `/account?error=${
+        encodeURIComponent(
+          moderation.userMessage ??
+            "We couldn't save your display name right now. Please choose another name and try again.",
+        )
+      }`,
+    );
+  }
+
   const auth = createAuth(c.env, c.req.url);
   const res = await auth.api.updateUser({
     body: { name },
     headers: c.req.raw.headers,
     returnHeaders: true,
   });
+
+  await recordModerationLog(c.env.DB, moderation);
 
   const headers = new Headers();
   for (const cookie of res.headers.getSetCookie()) {

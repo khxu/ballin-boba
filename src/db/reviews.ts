@@ -271,3 +271,39 @@ export async function deleteReview(
   const deletedReview = Number(results[2]?.meta?.changes ?? 0) > 0;
   return deletedReview ? existingPhotos.results.map((row) => String(row.r2Key)) : [];
 }
+
+/**
+ * Admin-only review takedown (used from `/admin/moderation`). Removes the review,
+ * its photos, and its price observation, then refreshes that build's histograms.
+ */
+export async function deleteReviewAsAdmin(
+  db: D1Database,
+  id: number,
+): Promise<{ deleted: boolean; removedR2Keys: string[] }> {
+  const review = await db
+    .prepare(`SELECT id, drinkId, configKey FROM DrinkReviews WHERE id = ? LIMIT 1`)
+    .bind(id)
+    .first<{ id: number; drinkId: number; configKey: string }>();
+
+  if (!review) {
+    return { deleted: false, removedR2Keys: [] };
+  }
+
+  const existingPhotos = await db
+    .prepare(`SELECT r2Key FROM ReviewPhotos WHERE reviewId = ?`)
+    .bind(id)
+    .all<{ r2Key: string }>();
+
+  const results = await db.batch([
+    db.prepare(`DELETE FROM ReviewPhotos WHERE reviewId = ?`).bind(id),
+    db.prepare(`DELETE FROM DrinkPriceHistory WHERE reviewId = ?`).bind(id),
+    db.prepare(`DELETE FROM DrinkReviews WHERE id = ?`).bind(id),
+    ...snapshotStatements(db, Number(review.drinkId), String(review.configKey)),
+  ]);
+
+  const deleted = Number(results[2]?.meta?.changes ?? 0) > 0;
+  return {
+    deleted,
+    removedR2Keys: deleted ? existingPhotos.results.map((row) => String(row.r2Key)) : [],
+  };
+}

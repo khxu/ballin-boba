@@ -55,6 +55,7 @@ export const RESERVED_SLUGS = new Set([
   "about",
   "account",
   "add-shop-form.js",
+  "admin",
   "all",
   "api",
   "assets",

@@ -6,6 +6,7 @@ import { getViewer, sessionMiddleware } from "./auth/session.ts";
 import { Layout } from "./components/Layout.tsx";
 import { RESERVED_SLUGS as RESERVED_SLUG_SET } from "./db/catalog.ts";
 import { cityMiddleware, getActiveCity, getCities } from "./lib/city-context.ts";
+import { adminRoutes } from "./routes/admin.tsx";
 import { authRoutes } from "./routes/auth-pages.tsx";
 import { contactRoutes } from "./routes/contact.tsx";
 import { dmcaRoutes } from "./routes/dmca.tsx";
@@ -54,6 +55,7 @@ app.use("*", cityMiddleware());
 // `/:shopSlug` catch-alls.
 app.route("/", photoRoutes);
 app.route("/", authRoutes);
+app.route("/", adminRoutes);
 app.route("/", legalRoutes);
 app.route("/", contactRoutes);
 app.route("/", dmcaRoutes);

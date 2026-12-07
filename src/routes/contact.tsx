@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { getViewer, type Viewer } from "../auth/session.ts";
 import { Layout } from "../components/Layout.tsx";
 import type { CityWithStats } from "../db/cities.ts";
+import { recordModerationLog } from "../db/moderation.ts";
 import { getActiveCity, getCities } from "../lib/city-context.ts";
 import {
   buildContactEmail,
@@ -14,6 +15,7 @@ import {
   sendContactEmail,
   validateContactForm,
 } from "../lib/contact.ts";
+import { moderateContent } from "../lib/moderation.ts";
 import {
   checkFormRateLimit,
   extractClientIp,
@@ -262,6 +264,31 @@ contactRoutes.post("/contact", async (c) => {
     console.error("Failed to check contact rate limit", err);
   }
 
+  const moderation = await moderateContent(c.env, {
+    contentType: "contact_message",
+    action: "create",
+    userId: viewer?.id ?? null,
+    fields: {
+      subject: validation.input.subject,
+      message: validation.input.body,
+    },
+  });
+
+  if (moderation.decision === "block") {
+    await recordModerationLog(c.env.DB, moderation);
+    return c.html(
+      <ContactPage
+        viewer={viewer}
+        activeCity={activeCity}
+        cities={cities}
+        values={validation.input}
+        formError={moderation.userMessage ??
+          "We couldn't send this message right now. Please revise your message and try again."}
+      />,
+      422,
+    );
+  }
+
   const email = buildContactEmail({
     input: validation.input,
     viewer,
@@ -289,6 +316,8 @@ contactRoutes.post("/contact", async (c) => {
   } catch (err) {
     console.error("Failed to record contact rate limit", err);
   }
+
+  await recordModerationLog(c.env.DB, moderation);
 
   return c.redirect("/contact?sent=1", 303);
 });

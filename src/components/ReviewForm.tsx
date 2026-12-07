@@ -360,7 +360,8 @@ export function ReviewForm(
     submitLabel: string;
   },
 ) {
-  const errorCount = Object.keys(errors).length;
+  const moderationError = errors.moderation;
+  const fieldErrorCount = Object.keys(errors).filter((k) => k !== "moderation").length;
 
   return (
     <form method="post" action={action} enctype="multipart/form-data" class="space-y-6">
@@ -369,10 +370,22 @@ export function ReviewForm(
         <strong class="text-neutral-900">{shopName}</strong>.
       </p>
 
-      {errorCount > 0 && (
+      {moderationError && (
+        <div
+          role="alert"
+          class="rounded-lg border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-950"
+        >
+          <p class="font-semibold">Submission paused by automated moderation</p>
+          <p class="mt-1">{moderationError}</p>
+        </div>
+      )}
+
+      {fieldErrorCount > 0 && (
         <div role="alert" class="rounded border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900">
           <p class="font-medium">
-            {errorCount === 1 ? "One thing needs fixing." : `${errorCount} things need fixing.`}
+            {fieldErrorCount === 1
+              ? "One thing needs fixing."
+              : `${fieldErrorCount} things need fixing.`}
           </p>
           <p class="mt-0.5">Your answers are still below — nothing was lost.</p>
         </div>

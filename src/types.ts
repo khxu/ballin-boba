@@ -17,11 +17,14 @@ export interface EmailServiceBinding {
 export interface Env {
   DB: D1Database;
   PHOTOS: R2Bucket;
+  AI?: Ai;
   EMAIL?: EmailServiceBinding;
   BETTER_AUTH_SECRET: string;
   EMAIL_FROM?: string;
   CONTACT_EMAIL?: string;
   DMCA_EMAIL?: string;
+  ADMIN_EMAILS?: string;
+  MODERATION_MODE?: string;
   APP_URL?: string;
   APP_ENV?: string;
 }
