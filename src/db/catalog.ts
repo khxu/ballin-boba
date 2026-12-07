@@ -62,6 +62,8 @@ export const RESERVED_SLUGS = new Set([
   "favicon.svg",
   "photos",
   "photos.css",
+  "privacy",
+  "privacy-policy",
   "public",
   "ratings.css",
   "reviews",
@@ -70,6 +72,8 @@ export const RESERVED_SLUGS = new Set([
   "shops",
   "sign-in",
   "sign-out",
+  "terms",
+  "terms-of-use",
   "theme.css",
 ]);
 

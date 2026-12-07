@@ -71,6 +71,12 @@ authRoutes.get("/sign-in", (c) => {
           >
             Send sign-in link
           </button>
+          <p class="text-center text-xs text-neutral-500">
+            By signing in, you agree to our{" "}
+            <a href="/terms" class="underline hover:text-neutral-900">Terms of Use</a>{" "}
+            and acknowledge our{" "}
+            <a href="/privacy" class="underline hover:text-neutral-900">Privacy Policy</a>.
+          </p>
         </form>
       </div>
     </Layout>,
