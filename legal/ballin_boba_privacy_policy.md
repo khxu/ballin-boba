@@ -22,7 +22,7 @@ We collect information you provide directly to us, information generated through
 
 - Boba reviews and ratings: the shop and drink reviewed, visit date, exact order build (sweetness level, milk type, and toppings), 9-dimension numerical ratings (tea & base, body & balance, boba & toppings, and value & overall), optional written review text, and optional drink price observations;
 - Community feed posts: post titles, place names, neighborhoods, drink or food categories, optional ratings and prices, captions, and visit dates;
-- Uploaded photos: up to four JPEG, PNG, or WebP images (up to 5 MB each) attached to a review or feed post. Photos are stored as uploaded and are not stripped of embedded image metadata (such as EXIF camera or GPS location data). If you do not want embedded metadata stored or shared, please remove it from your image files before uploading;
+- Uploaded photos: up to four JPEG, PNG, or WebP images (up to 5 MB each) attached to a review or feed post. By default, our upload form enables an option to strip embedded image metadata (including GPS geolocation, camera EXIF, XMP, and IPTC metadata, while preserving display orientation and color profiles) before moderation and storage. If you uncheck that option, photos are stored as uploaded with their embedded metadata intact;
 - Social and interactive activity: mutual friend requests and friendships, likes on reviews and feed posts, head-to-head comparison votes, newly added cities, shops, or drinks, and Gashapon capsule spin history for signed-in accounts.
 
 1.3 **Communications and Legal Notices.**
