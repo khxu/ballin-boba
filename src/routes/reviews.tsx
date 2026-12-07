@@ -22,6 +22,7 @@ import { moderateContent } from "../lib/moderation.ts";
 import {
   deleteR2Objects,
   extractPhotoFiles,
+  parseStripPhotoMetadata,
   type ReviewPhoto,
   uploadReviewPhotos,
   validatePhotoUploads,
@@ -105,6 +106,7 @@ function renderForm(
     missingName?: boolean;
     fromLastVisit?: boolean;
     existingPhotos?: ReviewPhoto[];
+    stripPhotoMetadata?: boolean;
     submitLabel: string;
     status?: ContentfulStatusCode;
     title: string;
@@ -137,6 +139,7 @@ function renderForm(
           missingName={options.missingName}
           fromLastVisit={options.fromLastVisit}
           existingPhotos={options.existingPhotos}
+          stripPhotoMetadata={options.stripPhotoMetadata}
           submitLabel={options.submitLabel}
         />
       </div>
@@ -197,7 +200,10 @@ reviewRoutes.post("/:shopSlug/:drinkSlug/reviews", async (c) => {
   const { ok, input, errors } = validateReview(form, { milkApplicable: drink.milkApplicable });
 
   const photoFiles = extractPhotoFiles(form);
-  const photoCheck = await validatePhotoUploads(photoFiles, 0);
+  const stripPhotoMetadata = parseStripPhotoMetadata(form);
+  const photoCheck = await validatePhotoUploads(photoFiles, 0, {
+    stripMetadata: stripPhotoMetadata,
+  });
   if (!photoCheck.ok) {
     errors.photos = photoCheck.error;
   }
@@ -222,6 +228,7 @@ reviewRoutes.post("/:shopSlug/:drinkSlug/reviews", async (c) => {
           editHref: `${drink.basePath}/reviews/${existing.id}/edit`,
         },
         missingName: !viewer.name,
+        stripPhotoMetadata,
         submitLabel: "Publish review",
         status: 409,
         title: "Review a visit",
@@ -259,6 +266,7 @@ reviewRoutes.post("/:shopSlug/:drinkSlug/reviews", async (c) => {
         values: input,
         errors,
         missingName: !viewer.name,
+        stripPhotoMetadata,
         submitLabel: "Publish review",
         status: 422,
         title: "Review a visit",
@@ -299,6 +307,7 @@ reviewRoutes.post("/:shopSlug/:drinkSlug/reviews", async (c) => {
           }
           : undefined,
         missingName: !viewer.name,
+        stripPhotoMetadata,
         submitLabel: "Publish review",
         status: race ? 409 : 500,
         title: "Review a visit",
@@ -319,6 +328,7 @@ reviewRoutes.post("/:shopSlug/:drinkSlug/reviews", async (c) => {
     values: input,
     errors,
     missingName: !viewer.name,
+    stripPhotoMetadata,
     submitLabel: "Publish review",
     status: 422,
     title: "Review a visit",
@@ -375,7 +385,10 @@ reviewRoutes.post("/:shopSlug/:drinkSlug/reviews/:id", async (c) => {
   const keptCount = existing.photos.filter((p) => !removeSet.has(p.id)).length;
 
   const photoFiles = extractPhotoFiles(form);
-  const photoCheck = await validatePhotoUploads(photoFiles, keptCount);
+  const stripPhotoMetadata = parseStripPhotoMetadata(form);
+  const photoCheck = await validatePhotoUploads(photoFiles, keptCount, {
+    stripMetadata: stripPhotoMetadata,
+  });
   if (!photoCheck.ok) {
     errors.photos = photoCheck.error;
   }
@@ -401,6 +414,7 @@ reviewRoutes.post("/:shopSlug/:drinkSlug/reviews/:id", async (c) => {
           editHref: `${drink.basePath}/reviews/${conflict.id}/edit`,
         },
         existingPhotos: existing.photos,
+        stripPhotoMetadata,
         submitLabel: "Save changes",
         status: 409,
         title: "Edit review",
@@ -441,6 +455,7 @@ reviewRoutes.post("/:shopSlug/:drinkSlug/reviews/:id", async (c) => {
         values: input,
         errors,
         existingPhotos: existing.photos,
+        stripPhotoMetadata,
         submitLabel: "Save changes",
         status: 422,
         title: "Edit review",
@@ -484,6 +499,7 @@ reviewRoutes.post("/:shopSlug/:drinkSlug/reviews/:id", async (c) => {
     values: input,
     errors,
     existingPhotos: existing.photos,
+    stripPhotoMetadata,
     submitLabel: "Save changes",
     status: 422,
     title: "Edit review",

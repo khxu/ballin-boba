@@ -27,11 +27,13 @@ export function ReviewFields(
     errors,
     milkApplicable = true,
     existingPhotos = [],
+    stripPhotoMetadata = true,
   }: {
     values: ReviewInput;
     errors: FieldErrors;
     milkApplicable?: boolean;
     existingPhotos?: ReviewPhoto[];
+    stripPhotoMetadata?: boolean;
   },
 ) {
   const selectedToppingSet = new Set(values.selectedToppings);
@@ -311,7 +313,33 @@ export function ReviewFields(
             class="block w-full text-sm text-neutral-700 file:mr-3 file:rounded file:border file:border-neutral-300 file:bg-neutral-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-neutral-800 hover:file:bg-neutral-100"
           />
         </div>
+        <input type="hidden" name="stripPhotoMetadataPresent" value="1" />
+        <div
+          data-photo-exif-option="true"
+          class="mt-3 rounded border border-neutral-200 bg-neutral-50 px-3 py-2.5"
+        >
+          <label class="flex cursor-pointer items-start gap-2.5 text-sm text-neutral-800">
+            <input
+              id="stripPhotoMetadata"
+              name="stripPhotoMetadata"
+              type="checkbox"
+              value="1"
+              checked={stripPhotoMetadata}
+              class="mt-0.5 h-4 w-4 shrink-0 rounded border-neutral-300"
+            />
+            <span>
+              <span class="font-medium text-neutral-900">
+                Remove location &amp; photo metadata (EXIF)
+              </span>
+              <span class="mt-0.5 block text-xs text-neutral-600">
+                Strips GPS coordinates, camera info, and other EXIF/XMP metadata from attached
+                photos before saving (photo orientation is preserved).
+              </span>
+            </span>
+          </label>
+        </div>
         {errors.photos && <p class="mt-1.5 text-xs text-rose-700">{errors.photos}</p>}
+        <script src="/photo-upload.js" defer />
       </fieldset>
 
       {/* 6. Written Notes */}
@@ -351,6 +379,7 @@ export function ReviewForm(
     missingName,
     fromLastVisit,
     existingPhotos = [],
+    stripPhotoMetadata = true,
     submitLabel,
   }: {
     action: string;
@@ -364,6 +393,7 @@ export function ReviewForm(
     missingName?: boolean;
     fromLastVisit?: boolean;
     existingPhotos?: ReviewPhoto[];
+    stripPhotoMetadata?: boolean;
     submitLabel: string;
   },
 ) {
@@ -430,6 +460,7 @@ export function ReviewForm(
         errors={errors}
         milkApplicable={milkApplicable}
         existingPhotos={existingPhotos}
+        stripPhotoMetadata={stripPhotoMetadata}
       />
 
       <div class="flex items-center gap-3">

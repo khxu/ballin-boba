@@ -31,6 +31,7 @@ import { moderateContent } from "../lib/moderation.ts";
 import {
   deleteR2Objects,
   extractPhotoFiles,
+  parseStripPhotoMetadata,
   uploadReviewPhotos,
   validatePhotoUploads,
 } from "../lib/photos.ts";
@@ -140,7 +141,10 @@ shopRoutes.post("/shops/new", async (c) => {
   const form = await c.req.formData();
   const validation = validateNewShopAndReview(form);
   const photoFiles = extractPhotoFiles(form);
-  const photoCheck = await validatePhotoUploads(photoFiles, 0);
+  const stripPhotoMetadata = parseStripPhotoMetadata(form);
+  const photoCheck = await validatePhotoUploads(photoFiles, 0, {
+    stripMetadata: stripPhotoMetadata,
+  });
 
   if (!photoCheck.ok) {
     validation.errors.photos = photoCheck.error;
@@ -169,6 +173,7 @@ shopRoutes.post("/shops/new", async (c) => {
               existingShops={existingShops}
               existingCities={cities}
               missingName={!viewer.name?.trim()}
+              stripPhotoMetadata={stripPhotoMetadata}
             />
           </div>
         </div>
@@ -229,6 +234,7 @@ shopRoutes.post("/shops/new", async (c) => {
               existingShops={existingShops}
               existingCities={cities}
               missingName={!viewer.name?.trim()}
+              stripPhotoMetadata={stripPhotoMetadata}
             />
           </div>
         </div>
@@ -274,6 +280,7 @@ shopRoutes.post("/shops/new", async (c) => {
                 editHref: `${basePath}/reviews/${existingVisit.id}/edit`,
               }}
               missingName={!viewer.name?.trim()}
+              stripPhotoMetadata={stripPhotoMetadata}
             />
           </div>
         </div>

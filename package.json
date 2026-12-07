@@ -9,6 +9,7 @@
     "preview": "cf previews deploy",
     "preview:delete": "cf previews delete --worker ballin-boba",
     "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
     "db:migrate:local": "tsx scripts/migrate.ts --local",
     "db:migrate:preview": "tsx scripts/migrate.ts --preview",
     "db:migrate:remote": "tsx scripts/migrate.ts --remote",

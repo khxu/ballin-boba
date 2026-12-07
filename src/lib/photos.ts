@@ -1,8 +1,11 @@
+import { stripImageMetadata } from "./exif.ts";
+
 /**
  * Photo validation, Cloudflare R2 storage helpers, and URL builders for review photos.
  *
  * Files are inspected by magic bytes (not just client MIME headers), restricted to
- * JPEG, PNG, and WebP up to 5 MB each, and stored under immutable UUID keys.
+ * JPEG, PNG, and WebP up to 5 MB each, optionally stripped of EXIF/XMP/IPTC metadata,
+ * and stored under immutable UUID keys.
  */
 
 export const MAX_PHOTOS_PER_REVIEW = 4;
@@ -91,9 +94,23 @@ export function extractPhotoFiles(form: FormData, fieldName = "photos"): File[] 
   return files;
 }
 
+/** Parses the opt-out EXIF/location removal checkbox from a multipart form. */
+export function parseStripPhotoMetadata(form: FormData, defaultValue = true): boolean {
+  const checked = String(form.get("stripPhotoMetadata") ?? "").trim().toLowerCase();
+  if (checked === "1" || checked === "true" || checked === "on") {
+    return true;
+  }
+  const present = String(form.get("stripPhotoMetadataPresent") ?? "").trim();
+  if (present === "1") {
+    return false;
+  }
+  return defaultValue;
+}
+
 export async function validatePhotoUploads(
   files: File[],
   existingKeptCount = 0,
+  options: { stripMetadata?: boolean } = {},
 ): Promise<{ ok: true; photos: ValidatedPhoto[] } | { ok: false; error: string }> {
   if (files.length === 0) {
     return { ok: true, photos: [] };
@@ -120,8 +137,8 @@ export async function validatePhotoUploads(
       };
     }
 
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const detected = sniffImageType(bytes);
+    const rawBytes = new Uint8Array(await file.arrayBuffer());
+    const detected = sniffImageType(rawBytes);
     if (!detected) {
       return {
         ok: false,
@@ -129,11 +146,29 @@ export async function validatePhotoUploads(
       };
     }
 
+    let finalBytes = rawBytes;
+    if (options.stripMetadata) {
+      const stripped = stripImageMetadata(rawBytes, detected.contentType);
+      if (!stripped.ok) {
+        return {
+          ok: false,
+          error: `"${file.name || "Photo"}" could not be processed to remove location/EXIF metadata. Please re-export or choose another image.`,
+        };
+      }
+      if (stripped.bytes.byteLength > MAX_PHOTO_BYTES) {
+        return {
+          ok: false,
+          error: `"${file.name || "Photo"}" exceeds the 5 MB limit.`,
+        };
+      }
+      finalBytes = stripped.bytes;
+    }
+
     photos.push({
-      bytes,
+      bytes: finalBytes,
       contentType: detected.contentType,
       ext: detected.ext,
-      byteSize: bytes.byteLength,
+      byteSize: finalBytes.byteLength,
     });
   }
 

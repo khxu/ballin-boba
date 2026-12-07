@@ -24,6 +24,7 @@ export function AddShopForm(
     existingCities,
     conflict,
     missingName,
+    stripPhotoMetadata = true,
     cancelHref = "/",
   }: {
     values: NewShopReviewInput;
@@ -32,6 +33,7 @@ export function AddShopForm(
     existingCities: CityWithStats[];
     conflict?: { visitedAt: string; editHref: string };
     missingName?: boolean;
+    stripPhotoMetadata?: boolean;
     cancelHref?: string;
   },
 ) {
@@ -265,6 +267,7 @@ export function AddShopForm(
         values={values.review}
         errors={errors}
         milkApplicable={values.milkApplicable}
+        stripPhotoMetadata={stripPhotoMetadata}
       />
 
       <div class="flex items-center gap-3">
